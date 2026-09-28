@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum FuncaoUsuario {
+  ATENDENTE
+  COZINHA
+}
+
+enum StatusMesa {
+  DISPONIVEL
+  OCUPADA
+}
+
+enum StatusComanda {
+  ABERTA
+  FECHADA
+}
+
+enum StatusPedido {
+  PENDENTE
+  EM_PREPARACAO
+  PRONTO
+  ENTREGUE
+  CANCELADO
+}
+
+model Usuario {
+  id        String        @id @default(uuid())
+  nome      String
+  email     String        @unique
+  senhaHash String
+  funcao    FuncaoUsuario
+
+  comandasAbertas Comanda[]
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+}
+
+model Mesa {
+  id     String     @id @default(uuid())
+  numero Int        @unique
+  status StatusMesa @default(DISPONIVEL)
+
+  comandas Comanda[]
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+}
+
+model Categoria {
+  id   String @id @default(uuid())
+  nome String @unique
+
+  produtos Produto[]
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+}
+
+model Produto {
+  id         String  @id @default(uuid())
+  nome       String
+  descricao  String?
+  preco      Decimal @db.Decimal(10, 2)
+  disponivel Boolean @default(true)
+
+  categoriaId String
+  categoria   Categoria @relation(fields: [categoriaId], references: [id])
+
+  itensPedido ItemPedido[]
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([categoriaId])
+}
+
+model Comanda {
+  id     String        @id @default(uuid())
+  status StatusComanda @default(ABERTA)
+
+  mesaId String
+  mesa   Mesa   @relation(fields: [mesaId], references: [id])
+
+  abertaPorId String
+  abertaPor   Usuario @relation(fields: [abertaPorId], references: [id])
+
+  pedidos Pedido[]
+
+  abertaEm  DateTime  @default(now())
+  fechadaEm DateTime?
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([mesaId])
+  @@index([abertaPorId])
+}
+
+model Pedido {
+  id         String       @id @default(uuid())
+  status     StatusPedido @default(PENDENTE)
+  observacao String?
+
+  comandaId String
+  comanda   Comanda @relation(fields: [comandaId], references: [id])
+
+  itens ItemPedido[]
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([comandaId])
+  @@index([status])
+}
+
+model ItemPedido {
+  id String @id @default(uuid())
+
+  pedidoId String
+  pedido   Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+
+  produtoId String
+  produto   Produto @relation(fields: [produtoId], references: [id])
+
+  quantidade    Int
+  precoUnitario Decimal @db.Decimal(10, 2)
+  observacao    String?
+
+  criadoEm DateTime @default(now())
+
+  @@index([pedidoId])
+  @@index([produtoId])
+}
