@@ -1,0 +1,85 @@
+.card {
+  background-color: rgb(255, 255, 255);
+  /*box-shadow: rgba(0, 0, 0, 0.1) 0px 10px 15px -3px, rgba(0, 0, 0, 0.05) 0px 4px 6px -2px;*/
+  
+  /*box-shadow: rgba(17, 12, 46, 0.15) 0px 48px 100px 0px;*/
+ box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;
+
+ 
+
+  border: none;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+  min-height: 140px;
+}
+
+
+
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-orange);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.70rem;
+}
+
+.badgeAvailable {
+  background-color: var(--status-available-bg);
+  color: var(--status-available);
+}
+
+.badgeBusy {
+  background-color: var(--status-busy-bg);
+  color: var(--status-busy);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.subtitle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.totalValue {
+  font-size: 1.25rem;
+  font-weight: 700;
+  
+}
+
+.footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 8px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+}

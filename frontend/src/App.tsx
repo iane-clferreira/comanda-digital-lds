@@ -1,14 +1,7 @@
+import { Mesas } from './pages/Mesas/Mesas';
 
-import './App.css'
-
-function App() {
-
-
-  return (
-    <>
-          <h1>Olá comanda digital :)</h1>
-    </>
-  )
+export function App() {
+  return <Mesas />;
 }
 
-export default App
+export default App;
