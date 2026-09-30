@@ -17,9 +17,13 @@ const DADOS_SIMULADOS: MesaData[] = [
   { id: '10', numero: 10, status: 'DISPONIVEL' },
 ];
 
+interface MesasProps {
+  onOpenComanda?: () => void;
+}
+
 type FiltroStatus = 'TODAS' | 'DISPONIVEIS' | 'OCUPADAS';
 
-export function Mesas() {
+export function Mesas({ onOpenComanda }: MesasProps) {
   const [filtro, setFiltro] = useState<FiltroStatus>('TODAS');
 
   const disponiveisCount = DADOS_SIMULADOS.filter((m) => m.status === 'DISPONIVEL').length;
@@ -31,8 +35,10 @@ export function Mesas() {
     return true;
   });
 
-  function handleSelectMesa(mesa: MesaData) {
-    console.log('Mesa selecionada:', mesa);
+  function SelecionarMesa(mesa: MesaData) {
+    if (mesa.status === 'OCUPADA' && onOpenComanda) {
+      onOpenComanda();
+    }
   }
 
   return (
@@ -67,7 +73,7 @@ export function Mesas() {
 
       <main className={styles.grid}>
         {mesasFiltradas.map((mesa) => (
-          <MesaCard key={mesa.id} mesa={mesa} onClick={handleSelectMesa} />
+          <MesaCard key={mesa.id} mesa={mesa} onClick={SelecionarMesa} />
         ))}
       </main>
     </div>
