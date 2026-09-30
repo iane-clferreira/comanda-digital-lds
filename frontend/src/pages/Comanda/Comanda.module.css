@@ -200,3 +200,42 @@
 .actionButton:hover {
   background-color: var(--accent-blue-hover);
 }
+
+.footerActions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  padding-bottom: 32px;
+}
+
+.btnAddItens {
+  flex: 1;
+  background-color: #1e3a8a;
+  color: #ffffff;
+  padding: 14px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btnAddItens:hover {
+  opacity: 0.9;
+}
+
+.btnCloseComanda {
+  flex: 1;
+  background-color: #dc2626;
+  color: #ffffff;
+  padding: 14px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btnCloseComanda:hover {
+  opacity: 0.9;
+}

@@ -5,6 +5,7 @@ export interface MesaData {
   numero: number;
   status: StatusMesa;
   garcom?: string;
+  clienteNome?: string;
   total?: number;
   comandaId?: string; // ID da comanda aberta no momento
 }

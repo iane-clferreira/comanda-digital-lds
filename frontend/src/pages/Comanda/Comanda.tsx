@@ -3,19 +3,29 @@ import styles from './Comanda.module.css';
 
 interface ComandaProps {
   numeroMesa: number;
-  garcom?: string;
+  garcom: string;
+  clienteNome?: string;
   itens: ItemComanda[];
   onBack: () => void;
   onAdicionarItens: () => void;
+  onFecharComanda: () => void;
 }
 
-export function Comanda({ numeroMesa, garcom = 'Carlos M.', itens, onBack, onAdicionarItens }: ComandaProps) {
-  const tempoAtivo = '1h 14m';
-
+export function Comanda({
+  numeroMesa,
+  garcom,
+  clienteNome,
+  itens,
+  onBack,
+  onAdicionarItens,
+  onFecharComanda,
+}: ComandaProps) {
   const totalGeral = itens.reduce(
     (acc, item) => acc + item.quantidade * item.precoUnitario,
     0
   );
+
+  const totalItens = itens.reduce((acc, i) => acc + i.quantidade, 0);
 
   return (
     <div className={styles.container}>
@@ -31,13 +41,15 @@ export function Comanda({ numeroMesa, garcom = 'Carlos M.', itens, onBack, onAdi
 
       <section className={styles.sessionCard}>
         <div>
-          <span className={styles.sessionLabel}>Tempo de Sessão Ativa</span>
-          <p className={styles.sessionValue}>{tempoAtivo}</p>
+          <span className={styles.sessionLabel}>Cliente Responsável</span>
+          <p className={styles.sessionValue}>
+            {clienteNome?.trim() ? clienteNome : 'Não informado'}
+          </p>
         </div>
         <div style={{ textAlign: 'right' }}>
           <span className={styles.sessionLabel}>Total de Itens</span>
           <p className={styles.sessionValue}>
-            {itens.reduce((acc, i) => acc + i.quantidade, 0)} itens
+            {totalItens} {totalItens === 1 ? 'item' : 'itens'}
           </p>
         </div>
       </section>
@@ -78,16 +90,29 @@ export function Comanda({ numeroMesa, garcom = 'Carlos M.', itens, onBack, onAdi
         ))}
       </main>
 
-      <footer className={styles.footerBar}>
-        <div className={styles.totalRow}>
-          <span className={styles.totalLabel}>Valor Total</span>
-          <span className={styles.totalAmount}>
-            R$ {totalGeral.toFixed(2).replace('.', ',')}
-          </span>
-        </div>
-
-        <button className={styles.actionButton} onClick={onAdicionarItens}>
+      <footer className={styles.footerActions}>
+        <button
+          type="button"
+          className={styles.btnAddItens}
+          onClick={onAdicionarItens}
+        >
           + Adicionar Itens
+        </button>
+
+        <button
+          type="button"
+          className={styles.btnCloseComanda}
+          onClick={() => {
+            if (
+              window.confirm(
+                `Deseja realmente encerrar a conta da Mesa ${numeroMesa}? Total: R$ ${totalGeral.toFixed(2).replace('.', ',')}`
+              )
+            ) {
+              onFecharComanda();
+            }
+          }}
+        >
+          Encerrar Conta
         </button>
       </footer>
     </div>
