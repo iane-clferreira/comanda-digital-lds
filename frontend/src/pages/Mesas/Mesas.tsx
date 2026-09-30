@@ -1,44 +1,41 @@
 import { useState } from 'react';
-import { MesaCard} from '../../components/MesaCard/MesaCard';
-import {type MesaData} from '../../types/mesa';
+import { MesaCard } from '../../components/MesaCard/MesaCard';
+import { ModalAbrirMesa } from '../../components/ModalAbrirMesa/ModalAbrirMesa';
+import type { MesaData } from '../../types/mesa';
 import styles from './Mesas.module.css';
 
-// Dados simulados para desenvolvimento visual imediato alinhado ao protótipo - AJUSTAR DEPOIS
-const DADOS_SIMULADOS: MesaData[] = [
-  { id: '1', numero: 1, status: 'OCUPADA', garcom: 'Carlos M.', total: 187.40 },
-  { id: '2', numero: 2, status: 'DISPONIVEL' },
-  { id: '3', numero: 3, status: 'OCUPADA', garcom: 'Carlos M.', total: 94.50 },
-  { id: '4', numero: 4, status: 'OCUPADA', garcom: 'Carlos M.', total: 187.40 },
-  { id: '5', numero: 5, status: 'DISPONIVEL' },
-  { id: '6', numero: 6, status: 'OCUPADA', garcom: 'Sarah L.', total: 310.00 },
-  { id: '7', numero: 7, status: 'DISPONIVEL' },
-  { id: '8', numero: 8, status: 'DISPONIVEL' },
-  { id: '9', numero: 9, status: 'OCUPADA', garcom: 'Carlos M.', total: 64.20 },
-  { id: '10', numero: 10, status: 'DISPONIVEL' },
-];
-
 interface MesasProps {
-  onOpenComanda?: () => void;
+  mesas: MesaData[];
+  onOpenComanda: (mesa: MesaData) => void;
+  onAbrirMesa: (mesaId: string, garcom: string) => void;
 }
 
 type FiltroStatus = 'TODAS' | 'DISPONIVEIS' | 'OCUPADAS';
 
-export function Mesas({ onOpenComanda }: MesasProps) {
+export function Mesas({ mesas, onOpenComanda, onAbrirMesa }: MesasProps) {
   const [filtro, setFiltro] = useState<FiltroStatus>('TODAS');
+  const [mesaParaAbrir, setMesaParaAbrir] = useState<MesaData | null>(null);
 
-  const disponiveisCount = DADOS_SIMULADOS.filter((m) => m.status === 'DISPONIVEL').length;
-  const ocupadasCount = DADOS_SIMULADOS.filter((m) => m.status === 'OCUPADA').length;
+  const disponiveisCount = mesas.filter((m) => m.status === 'DISPONIVEL').length;
+  const ocupadasCount = mesas.filter((m) => m.status === 'OCUPADA').length;
 
-  const mesasFiltradas = DADOS_SIMULADOS.filter((mesa) => {
+  const mesasFiltradas = mesas.filter((mesa) => {
     if (filtro === 'DISPONIVEIS') return mesa.status === 'DISPONIVEL';
     if (filtro === 'OCUPADAS') return mesa.status === 'OCUPADA';
     return true;
   });
 
-  function SelecionarMesa(mesa: MesaData) {
-    if (mesa.status === 'OCUPADA' && onOpenComanda) {
-      onOpenComanda();
+  function handleSelectMesa(mesa: MesaData) {
+    if (mesa.status === 'OCUPADA') {
+      onOpenComanda(mesa);
+    } else {
+      setMesaParaAbrir(mesa);
     }
+  }
+
+  function handleConfirmarAbertura(mesaId: string, garcom: string) {
+    onAbrirMesa(mesaId, garcom);
+    setMesaParaAbrir(null);
   }
 
   return (
@@ -55,7 +52,7 @@ export function Mesas({ onOpenComanda }: MesasProps) {
           className={`${styles.tab} ${filtro === 'TODAS' ? styles.tabActive : ''}`}
           onClick={() => setFiltro('TODAS')}
         >
-          Todas ({DADOS_SIMULADOS.length})
+          Todas ({mesas.length})
         </button>
         <button
           className={`${styles.tab} ${filtro === 'DISPONIVEIS' ? styles.tabActive : ''}`}
@@ -73,9 +70,17 @@ export function Mesas({ onOpenComanda }: MesasProps) {
 
       <main className={styles.grid}>
         {mesasFiltradas.map((mesa) => (
-          <MesaCard key={mesa.id} mesa={mesa} onClick={SelecionarMesa} />
+          <MesaCard key={mesa.id} mesa={mesa} onClick={handleSelectMesa} />
         ))}
       </main>
+
+      {mesaParaAbrir && (
+        <ModalAbrirMesa
+          mesa={mesaParaAbrir}
+          onConfirm={handleConfirmarAbertura}
+          onCancel={() => setMesaParaAbrir(null)}
+        />
+      )}
     </div>
   );
 }

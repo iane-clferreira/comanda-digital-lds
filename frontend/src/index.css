@@ -1,6 +1,7 @@
 :root {
   /* Cores de fundo e superfícies */
   --bg-primary: #f8f7f7
+
 ;
   --bg-secondary: #0f172a;
   --bg-card: #1e293b;
@@ -19,6 +20,8 @@
   --accent-blue: #041977;
   --accent-blue-hover: #0c248f;
 
+  --accent-blue-light: #007bee;
+ 
   /* Status operacionais */
   --status-available: #15b400;
   --status-available-bg: rgba(64, 185, 16, 0.12);

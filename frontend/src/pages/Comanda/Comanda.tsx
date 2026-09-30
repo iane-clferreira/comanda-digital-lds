@@ -1,28 +1,18 @@
-import type { ComandaDetalhada } from '../../types/comanda';
+import type { ItemComanda } from '../../types/comanda';
 import styles from './Comanda.module.css';
 
 interface ComandaProps {
+  numeroMesa: number;
+  garcom?: string;
+  itens: ItemComanda[];
   onBack: () => void;
   onAdicionarItens: () => void;
 }
 
-const COMANDA_MESA_04: ComandaDetalhada = {
-  id: 'cmd-04',
-  numeroMesa: 4,
-  garcom: 'Carlos M.',
-  tempoAtivo: '1h 14m',
-  itens: [
-    { id: '1', nome: 'Picanha Grelhada', quantidade: 1, precoUnitario: 89.0, status: 'PREPARANDO' },
-    { id: '2', nome: 'Salada Caesar', quantidade: 1, precoUnitario: 38.4, status: 'ENTREGUE' },
-    { id: '3', nome: 'Chopp', quantidade: 3, precoUnitario: 12.0, status: 'ENTREGUE' },
-    { id: '4', nome: 'Mousse de Chocolate', quantidade: 2, precoUnitario: 12.0, status: 'PREPARANDO' },
-  ],
-};
+export function Comanda({ numeroMesa, garcom = 'Carlos M.', itens, onBack, onAdicionarItens }: ComandaProps) {
+  const tempoAtivo = '1h 14m';
 
-export function Comanda({ onBack, onAdicionarItens }: ComandaProps) {
-  const comanda = COMANDA_MESA_04;
-
-  const totalGeral = comanda.itens.reduce(
+  const totalGeral = itens.reduce(
     (acc, item) => acc + item.quantidade * item.precoUnitario,
     0
   );
@@ -34,20 +24,20 @@ export function Comanda({ onBack, onAdicionarItens }: ComandaProps) {
           ←
         </button>
         <div className={styles.mesaInfo}>
-          <h1>Mesa {String(comanda.numeroMesa).padStart(2, '0')}</h1>
-          <span>Atendido por {comanda.garcom}</span>
+          <h1>Mesa {String(numeroMesa).padStart(2, '0')}</h1>
+          <span>Atendido por {garcom}</span>
         </div>
       </header>
 
       <section className={styles.sessionCard}>
         <div>
           <span className={styles.sessionLabel}>Tempo de Sessão Ativa</span>
-          <p className={styles.sessionValue}>{comanda.tempoAtivo}</p>
+          <p className={styles.sessionValue}>{tempoAtivo}</p>
         </div>
         <div style={{ textAlign: 'right' }}>
           <span className={styles.sessionLabel}>Total de Itens</span>
           <p className={styles.sessionValue}>
-            {comanda.itens.reduce((acc, i) => acc + i.quantidade, 0)} itens
+            {itens.reduce((acc, i) => acc + i.quantidade, 0)} itens
           </p>
         </div>
       </section>
@@ -55,12 +45,17 @@ export function Comanda({ onBack, onAdicionarItens }: ComandaProps) {
       <h2 className={styles.sectionTitle}>Extrato do Pedido</h2>
 
       <main className={styles.itemList}>
-        {comanda.itens.map((item) => (
+        {itens.map((item) => (
           <div key={item.id} className={styles.itemCard}>
             <div className={styles.itemMain}>
               <span className={styles.itemQuantity}>{item.quantidade}x</span>
               <div className={styles.itemDetails}>
                 <span className={styles.itemNome}>{item.nome}</span>
+                {item.observacao && (
+                  <span style={{ fontSize: '0.75rem', color: '#ea580c', fontStyle: 'italic' }}>
+                    Obs: {item.observacao}
+                  </span>
+                )}
                 <span className={styles.itemUnitario}>
                   Unid: R$ {item.precoUnitario.toFixed(2).replace('.', ',')}
                 </span>
