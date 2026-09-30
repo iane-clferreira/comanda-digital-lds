@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import type { CategoriaProduto, ItemCarrinho, ProdutoCatalogo } from '../../types/cardapio';
+import { useState, useEffect } from 'react';
+import type { ItemCarrinho, ProdutoCatalogo, CategoriaProduto } from '../../types/cardapio';
+import { comandaService } from '../../Services/comandaService';
 import styles from './Cardapio.module.css';
 
 interface CardapioProps {
@@ -8,71 +9,33 @@ interface CardapioProps {
   onEnviarPedido: (itens: ItemCarrinho[]) => void;
 }
 
-const PRODUTOS_BASE: ProdutoCatalogo[] = [
-  {
-    id: 'p1',
-    nome: 'Salmão Grelhado',
-    descricao: 'Salmão fresco com legumes da estação e manteiga com limão.',
-    preco: 62.0,
-    categoria: 'PRATOS',
-  },
-  {
-    id: 'p2',
-    nome: 'Picanha Grelhada',
-    descricao: 'Corte nobre servido com arroz biro-biro e farofa crocante.',
-    preco: 89.0,
-    categoria: 'PRATOS',
-  },
-  {
-    id: 'p3',
-    nome: 'Filé Mignon',
-    descricao: 'Filé mignon servido com pure de batata trufado e molho de vinho tinto.',
-    preco: 78.0,
-    categoria: 'PRATOS',
-  },
-  {
-    id: 'p4',
-    nome: 'Risoto de Cogumelos',
-    descricao: 'Arroz arbóreo com cogumelos porcini frescos e grana padano.',
-    preco: 54.0,
-    categoria: 'PRATOS',
-  },
-  {
-    id: 'p5',
-    nome: 'Salada Caesar',
-    descricao: 'Alface romana, croutons crocantes, queijo parmesão e molho caesar.',
-    preco: 38.4,
-    categoria: 'ENTRADAS',
-  },
-  {
-    id: 'p6',
-    nome: 'Batata Frita Rústica',
-    descricao: 'Batatas com casca, alecrim e maionese artesanal da casa.',
-    preco: 28.0,
-    categoria: 'ENTRADAS',
-  },
-  {
-    id: 'p7',
-    nome: 'Chopp Artesanal 500ml',
-    descricao: 'Chopp pilsen gelado servido na caneca congelada.',
-    preco: 12.0,
-    categoria: 'BEBIDAS',
-  },
-  {
-    id: 'p8',
-    nome: 'Mousse de Chocolate Belga',
-    descricao: 'Mousse aerado de chocolate 70% com raspas de laranja.',
-    preco: 24.0,
-    categoria: 'SOBREMESAS',
-  },
-];
-
 export function Cardapio({ numeroMesa, onBack, onEnviarPedido }: CardapioProps) {
   const [categoriaAtiva, setCategoriaAtiva] = useState<CategoriaProduto>('PRATOS');
   const [busca, setBusca] = useState('');
+  const [produtos, setProdutos] = useState<ProdutoCatalogo[]>([]);
   
   // Guarda a quantidade e a observação de cada produto por id
   const [itensPedido, setItensPedido] = useState<Record<string, { quantidade: number; observacao: string }>>({});
+
+  useEffect(() => {
+    async function carregarProdutos() {
+      try {
+        const data = await comandaService.listarProdutos();
+        const formatados: ProdutoCatalogo[] = data.map((p) => ({
+          id: p.id,
+          nome: p.nome,
+          descricao: p.descricao,
+          preco: Number(p.preco),
+          categoria: p.categoria?.nome?.toUpperCase() || 'PRATOS',
+        }));
+        setProdutos(formatados);
+      } catch (err) {
+        console.error('Erro ao procurar produtos:', err);
+      }
+    }
+
+    carregarProdutos();
+  }, []);
 
   function handleAlterarQtd(produtoId: string, delta: number) {
     setItensPedido((prev) => {
@@ -101,20 +64,20 @@ export function Cardapio({ numeroMesa, onBack, onEnviarPedido }: CardapioProps) 
     });
   }
 
-  const produtosFiltrados = PRODUTOS_BASE.filter((p) => {
+  const produtosFiltrados = produtos.filter((p) => {
     const atendeCategoria = p.categoria === categoriaAtiva;
     const atendeBusca = p.nome.toLowerCase().includes(busca.toLowerCase());
     return busca ? atendeBusca : atendeCategoria;
   });
 
   // Calcula total de itens e valor total somando apenas os que tiverem quantidade > 0
-  const itensSelecionados: ItemCarrinho[] = PRODUTOS_BASE.filter(
-    (p) => (itensPedido[p.id]?.quantidade || 0) > 0
-  ).map((p) => ({
-    produto: p,
-    quantidade: itensPedido[p.id].quantidade,
-    observacao: itensPedido[p.id].observacao,
-  }));
+  const itensSelecionados: ItemCarrinho[] = produtos
+    .filter((p) => (itensPedido[p.id]?.quantidade || 0) > 0)
+    .map((p) => ({
+      produto: p,
+      quantidade: itensPedido[p.id].quantidade,
+      observacao: itensPedido[p.id].observacao,
+    }));
 
   const totalItens = itensSelecionados.reduce((acc, i) => acc + i.quantidade, 0);
   const valorTotal = itensSelecionados.reduce(
@@ -180,7 +143,7 @@ export function Cardapio({ numeroMesa, onBack, onEnviarPedido }: CardapioProps) 
               <div className={styles.productTop}>
                 <div className={styles.productInfo}>
                   <h3>{produto.nome}</h3>
-                  <p>{produto.descricao}</p>
+                  {produto.descricao && <p>{produto.descricao}</p>}
                 </div>
                 <span className={styles.productPrice}>
                   R$ {produto.preco.toFixed(2).replace('.', ',')}

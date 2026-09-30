@@ -8,6 +8,16 @@ export class MesaService {
         comandas: {
           where: { status: "ABERTA" },
           take: 1,
+          include: {
+            abertaPor: {
+              select: { nome: true },
+            },
+            pedidos: {
+              include: {
+                itens: true,
+              },
+            },
+          },
         },
       },
     });

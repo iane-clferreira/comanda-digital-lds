@@ -1,11 +1,11 @@
-export type CategoriaProduto = 'ENTRADAS' | 'PRATOS' | 'BEBIDAS' | 'SOBREMESAS';
+export type CategoriaProduto = 'PRATOS' | 'ENTRADAS' | 'BEBIDAS' | 'SOBREMESAS';
 
 export interface ProdutoCatalogo {
   id: string;
   nome: string;
-  descricao: string;
+  descricao?: string | null;
   preco: number;
-  categoria: CategoriaProduto;
+  categoria: string;
 }
 
 export interface ItemCarrinho {

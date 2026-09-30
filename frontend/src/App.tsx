@@ -1,102 +1,162 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Mesas } from './pages/Mesas/Mesas';
 import { Comanda } from './pages/Comanda/Comanda';
 import { Cardapio } from './pages/Cardapio/Cardapio';
+import { Login } from './pages/Login/Login';
+import { comandaService } from './Services/comandaService';
+import type { MesaData } from './types/mesa';
 import type { ItemComanda } from './types/comanda';
 import type { ItemCarrinho } from './types/cardapio';
-import type { MesaData } from './types/mesa';
 
-type Tela = 'MESAS' | 'COMANDA' | 'CARDAPIO';
-
-const DADOS_INICIAIS_MESAS: MesaData[] = [
-  { id: '1', numero: 1, status: 'OCUPADA', garcom: 'Carlos M.', total: 187.40 },
-  { id: '2', numero: 2, status: 'DISPONIVEL' },
-  { id: '3', numero: 3, status: 'OCUPADA', garcom: 'Carlos M.', total: 94.50 },
-  { id: '4', numero: 4, status: 'OCUPADA', garcom: 'Carlos M.', total: 187.40 },
-  { id: '5', numero: 5, status: 'DISPONIVEL' },
-  { id: '6', numero: 6, status: 'OCUPADA', garcom: 'Sarah L.', total: 310.00 },
-  { id: '7', numero: 7, status: 'DISPONIVEL' },
-  { id: '8', numero: 8, status: 'DISPONIVEL' },
-  { id: '9', numero: 9, status: 'OCUPADA', garcom: 'Carlos M.', total: 64.20 },
-  { id: '10', numero: 10, status: 'DISPONIVEL' },
-];
-
-// Comandas ativas indexadas pelo ID da mesa
-const COMANDAS_INICIAIS: Record<string, ItemComanda[]> = {
-  '4': [
-    { id: '1', nome: 'Picanha Grelhada', quantidade: 1, precoUnitario: 89.0, status: 'PREPARANDO' },
-    { id: '2', nome: 'Salada Caesar', quantidade: 1, precoUnitario: 38.4, status: 'ENTREGUE' },
-    { id: '3', nome: 'Chopp', quantidade: 3, precoUnitario: 12.0, status: 'ENTREGUE' },
-    { id: '4', nome: 'Mousse de Chocolate', quantidade: 2, precoUnitario: 12.0, status: 'PREPARANDO' },
-  ],
-};
+type Tela = 'LOGIN' | 'MESAS' | 'COMANDA' | 'CARDAPIO';
 
 export function App() {
-  const [telaAtual, setTelaAtual] = useState<Tela>('MESAS');
-  const [mesas, setMesas] = useState<MesaData[]>(DADOS_INICIAIS_MESAS);
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem('@comanda:token'));
+  const [telaAtual, setTelaAtual] = useState<Tela>(() => (localStorage.getItem('@comanda:token') ? 'MESAS' : 'LOGIN'));
+  const [mesas, setMesas] = useState<MesaData[]>([]);
   const [mesaAtiva, setMesaAtiva] = useState<MesaData | null>(null);
-  const [comandas, setComandas] = useState<Record<string, ItemComanda[]>>(COMANDAS_INICIAIS);
+  const [itensComanda, setItensComanda] = useState<ItemComanda[]>([]);
 
-  function handleAbrirMesa(mesaId: string, garcom: string) {
-    let mesaAtualizada: MesaData | null = null;
+  // 1. Função de busca das mesas
+  async function carregarMesas() {
+    try {
+      const dados = await comandaService.listarMesas();
+      
+      const mesasFormatadas: MesaData[] = dados.map((m) => {
+        const comandaAberta = m.comandas?.find((c) => c.status === 'ABERTA');
+        let totalCalculado = 0;
 
-    setMesas((prev) =>
-      prev.map((m) => {
-        if (m.id === mesaId) {
-          mesaAtualizada = {
-            ...m,
-            status: 'OCUPADA',
-            garcom,
-            total: 0,
-          };
-          return mesaAtualizada;
+        if (comandaAberta?.pedidos) {
+          totalCalculado = comandaAberta.pedidos.reduce((acc, pedido) => {
+            const totalPedido = pedido.itens.reduce((soma, item) => {
+              return soma + item.quantidade * Number(item.precoUnitario);
+            }, 0);
+            return acc + totalPedido;
+          }, 0);
         }
-        return m;
-      })
-    );
 
-    // Inicializa a lista de itens da nova mesa como vazia
-    setComandas((prev) => ({ ...prev, [mesaId]: [] }));
+        return {
+          id: m.id,
+          numero: m.numero,
+          status: m.status,
+          garcom: comandaAberta?.abertaPor?.nome || undefined,
+          total: m.status === 'OCUPADA' ? totalCalculado : undefined,
+          comandaId: comandaAberta?.id,
+        };
+      });
 
-    if (mesaAtualizada) {
-      setMesaAtiva(mesaAtualizada);
-      setTelaAtual('COMANDA');
+      setMesas(mesasFormatadas);
+    } catch (err) {
+      console.error('Erro ao listar mesas:', err);
     }
   }
 
-  function handleSelecionarMesaOcupada(mesa: MesaData) {
+  // 2. Busca inicial apenas na montagem (caso já venha logado do localStorage)
+  useEffect(() => {
+    if (!localStorage.getItem('@comanda:token')) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      void carregarMesas();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // 3. Ação executada ao fazer Login com sucesso (Event-driven, como o linter sugeriu)
+  async function handleLoginSuccess() {
+    const salvo = localStorage.getItem('@comanda:token');
+    setToken(salvo);
+    setTelaAtual('MESAS');
+    await carregarMesas();
+  }
+
+  // 4. Buscar detalhes da comanda
+  async function carregarComanda(comandaId: string) {
+    try {
+      const data = await comandaService.buscarComanda(comandaId);
+      
+      const itens: ItemComanda[] = [];
+      if (data.pedidos) {
+        for (const ped of data.pedidos) {
+          for (const it of ped.itens) {
+            itens.push({
+              id: it.id,
+              nome: it.produto?.nome || 'Item do Pedido',
+              quantidade: it.quantidade,
+              precoUnitario: Number(it.precoUnitario),
+              observacao: it.observacao || undefined,
+              status: ped.status === 'PENDENTE' || ped.status === 'EM_PREPARACAO' ? 'PREPARANDO' : 'ENTREGUE',
+            });
+          }
+        }
+      }
+      setItensComanda(itens);
+    } catch (err) {
+      console.error('Erro ao buscar comanda:', err);
+    }
+  }
+
+  // Abertura de Mesa
+  async function handleAbrirMesa(mesaId: string) {
+    try {
+      const resp = await comandaService.abrirComanda(mesaId);
+      await carregarMesas();
+      
+      const mesa = mesas.find((m) => m.id === mesaId);
+      if (mesa) {
+        setMesaAtiva({
+          ...mesa,
+          status: 'OCUPADA',
+          comandaId: resp.id,
+        });
+        setItensComanda([]);
+        setTelaAtual('COMANDA');
+      }
+    } catch (err) {
+      console.error('Erro ao abrir comanda:', err);
+      alert('Não foi possível abrir a mesa.');
+    }
+  }
+
+  // Selecionar Mesa Ocupada
+  async function handleSelecionarMesa(mesa: MesaData) {
     setMesaAtiva(mesa);
+    if (mesa.comandaId) {
+      await carregarComanda(mesa.comandaId);
+    }
     setTelaAtual('COMANDA');
   }
 
-  function handleEnviarPedido(novosItens: ItemCarrinho[]) {
-    if (!mesaAtiva) return;
+  // Enviar Pedidos
+  async function handleEnviarPedido(novosItens: ItemCarrinho[]) {
+    if (!mesaAtiva?.comandaId) {
+      alert('Nenhuma comanda vinculada a esta mesa.');
+      return;
+    }
 
-    const itensFormatados: ItemComanda[] = novosItens.map((item, index) => ({
-      id: `${Date.now()}-${index}`,
-      nome: item.produto.nome,
-      quantidade: item.quantidade,
-      precoUnitario: item.produto.preco,
-      status: 'PREPARANDO',
-      observacao: item.observacao || undefined,
-    }));
+    try {
+      const payloadItens = novosItens.map((i) => ({
+        produtoId: i.produto.id,
+        quantidade: i.quantidade,
+        observacao: i.observacao || undefined,
+      }));
 
-    const itensAtuais = comandas[mesaAtiva.id] || [];
-    const todosItens = [...itensAtuais, ...itensFormatados];
+      await comandaService.criarPedido(mesaAtiva.comandaId, payloadItens);
+      
+      await carregarComanda(mesaAtiva.comandaId);
+      await carregarMesas();
 
-    // Atualiza itens da mesa ativa
-    setComandas((prev) => ({
-      ...prev,
-      [mesaAtiva.id]: todosItens,
-    }));
+      setTelaAtual('COMANDA');
+    } catch (err) {
+      console.error('Erro ao criar pedido:', err);
+      alert('Falha ao enviar pedidos para a cozinha.');
+    }
+  }
 
-    // Recalcula o total da mesa na lista principal
-    const novoTotal = todosItens.reduce((acc, i) => acc + i.quantidade * i.precoUnitario, 0);
-    setMesas((prev) =>
-      prev.map((m) => (m.id === mesaAtiva.id ? { ...m, total: novoTotal } : m))
-    );
-
-    setTelaAtual('COMANDA');
+  if (!token || telaAtual === 'LOGIN') {
+    return <Login onLoginSuccess={handleLoginSuccess} />;
   }
 
   if (telaAtual === 'CARDAPIO' && mesaAtiva) {
@@ -110,22 +170,24 @@ export function App() {
   }
 
   if (telaAtual === 'COMANDA' && mesaAtiva) {
-    const itens = comandas[mesaAtiva.id] || [];
     return (
       <Comanda
         numeroMesa={mesaAtiva.numero}
-        garcom={mesaAtiva.garcom}
-        itens={itens}
-        onBack={() => setTelaAtual('MESAS')}
+        garcom={mesaAtiva.garcom || 'Atendente'}
+        itens={itensComanda}
+        onBack={() => {
+          void carregarMesas();
+          setTelaAtual('MESAS');
+        }}
         onAdicionarItens={() => setTelaAtual('CARDAPIO')}
       />
     );
   }
-
+  
   return (
     <Mesas
       mesas={mesas}
-      onOpenComanda={handleSelecionarMesaOcupada}
+      onOpenComanda={handleSelecionarMesa}
       onAbrirMesa={handleAbrirMesa}
     />
   );
