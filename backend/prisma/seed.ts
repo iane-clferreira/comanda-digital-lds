@@ -16,6 +16,7 @@ async function main() {
 
   await prisma.usuario.createMany({
     data: [
+      { nome: "Administrador", email: "admin@comanda.com", senhaHash: senhaPadrao, funcao: FuncaoUsuario.ADMIN },
       { nome: "Carlos Atendente", email: "garcom@comanda.com", senhaHash: senhaPadrao, funcao: FuncaoUsuario.ATENDENTE },
       { nome: "Chef Cozinha", email: "cozinha@comanda.com", senhaHash: senhaPadrao, funcao: FuncaoUsuario.COZINHA },
     ],
@@ -30,10 +31,10 @@ async function main() {
 
   await prisma.produto.createMany({
     data: [
-      { nome: "Cheeseburger Clássico", descricao: "Pão brioche, carne 160g, cheddar", preco: 28.50, categoriaId: lanches.id },
+      { nome: "Cheeseburger Clássico", descricao: "Pão, carne 160g, cheddar", preco: 28.50, categoriaId: lanches.id },
       { nome: "Smash Burger Duplo", descricao: "Dois smash de 90g e molho especial", preco: 34.00, categoriaId: lanches.id },
       { nome: "Refrigerante Lata", descricao: "Coca-cola ou Guaraná 350ml", preco: 7.00, categoriaId: bebidas.id },
-      { nome: "Suco de Laranja 500ml", descricao: "Natural da fruta sem açúcar", preco: 10.00, categoriaId: bebidas.id },
+      { nome: "Suco de Laranja 500ml", descricao: "Natural da fruta", preco: 10.00, categoriaId: bebidas.id },
     ],
   });
 
