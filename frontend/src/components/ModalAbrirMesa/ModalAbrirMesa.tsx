@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import type { MesaData } from '../../types/mesa';
-import styles from './ModalAbrirMesa.module.css';
+import { useState } from "react";
+import type { MesaData } from "../../types/mesa";
+import styles from "./ModalAbrirMesa.module.css";
 
 interface ModalAbrirMesaProps {
   mesa: MesaData;
@@ -8,8 +8,23 @@ interface ModalAbrirMesaProps {
   onCancel: () => void;
 }
 
-export function ModalAbrirMesa({ mesa, onConfirm, onCancel }: ModalAbrirMesaProps) {
-  const [garcom, setGarcom] = useState('Carlos M.');
+export function ModalAbrirMesa({
+  mesa,
+  onConfirm,
+  onCancel,
+}: ModalAbrirMesaProps) {
+  const [garcom, setGarcom] = useState(() => {
+    const usuarioSalvo = localStorage.getItem("@comanda:usuario");
+    if (usuarioSalvo) {
+      try {
+        const parsed = JSON.parse(usuarioSalvo);
+        return parsed.nome || "";
+      } catch {
+        return "";
+      }
+    }
+    return "";
+  });
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -20,7 +35,7 @@ export function ModalAbrirMesa({ mesa, onConfirm, onCancel }: ModalAbrirMesaProp
     <div className={styles.overlay} onClick={onCancel}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <header className={styles.header}>
-          <h2>Abrir Mesa {String(mesa.numero).padStart(2, '0')}</h2>
+          <h2>Abrir Mesa {String(mesa.numero).padStart(2, "0")}</h2>
           <p>Confirme os dados para iniciar o atendimento desta mesa.</p>
         </header>
 
@@ -37,7 +52,11 @@ export function ModalAbrirMesa({ mesa, onConfirm, onCancel }: ModalAbrirMesaProp
           </div>
 
           <footer className={styles.actions}>
-            <button type="button" className={styles.cancelButton} onClick={onCancel}>
+            <button
+              type="button"
+              className={styles.cancelButton}
+              onClick={onCancel}
+            >
               Cancelar
             </button>
             <button type="submit" className={styles.confirmButton}>

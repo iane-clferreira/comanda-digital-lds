@@ -16,6 +16,11 @@ export function Mesas({ mesas, onOpenComanda, onAbrirMesa }: MesasProps) {
   const [filtro, setFiltro] = useState<FiltroStatus>('TODAS');
   const [mesaParaAbrir, setMesaParaAbrir] = useState<MesaData | null>(null);
 
+  // 1. Resgata o usuário logado no localStorage
+  const usuarioSalvo = localStorage.getItem('@comanda:usuario');
+  const usuarioObj = usuarioSalvo ? JSON.parse(usuarioSalvo) : null;
+  const nomeLogado = usuarioObj?.nome || 'Atendente';
+
   const disponiveisCount = mesas.filter((m) => m.status === 'DISPONIVEL').length;
   const ocupadasCount = mesas.filter((m) => m.status === 'OCUPADA').length;
 
@@ -43,7 +48,8 @@ export function Mesas({ mesas, onOpenComanda, onAbrirMesa }: MesasProps) {
       <header className={styles.header}>
         <div className={styles.operatorInfo}>
           <h2>Estação de Serviço</h2>
-          <span>Carlos M. (Garçom)</span>
+          {/*exibe o usuario que está logado de verdade}*/}
+          <span>{nomeLogado} ({usuarioObj?.funcao || 'Atendente'})</span>
         </div>
       </header>
 

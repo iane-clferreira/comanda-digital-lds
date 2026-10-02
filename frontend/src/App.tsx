@@ -14,6 +14,14 @@ export function App() {
   const [token, setToken] = useState<string | null>(() =>
     localStorage.getItem("@comanda:token"),
   );
+  const [usuarioLogado, setUsuarioLogado] = useState<{
+    id: string;
+    nome: string;
+    funcao: string;
+  } | null>(() => {
+    const salvo = localStorage.getItem("@comanda:usuario");
+    return salvo ? JSON.parse(salvo) : null;
+  });
   const [telaAtual, setTelaAtual] = useState<Tela>(() =>
     localStorage.getItem("@comanda:token") ? "MESAS" : "LOGIN",
   );
@@ -70,8 +78,11 @@ export function App() {
 
   // 3. Ação executada ao fazer Login com sucesso (Event-driven, como o linter sugeriu)
   async function handleLoginSuccess() {
-    const salvo = localStorage.getItem("@comanda:token");
-    setToken(salvo);
+    const tokenSalvo = localStorage.getItem("@comanda:token");
+    const userSalvo = localStorage.getItem("@comanda:usuario");
+
+    setToken(tokenSalvo);
+    setUsuarioLogado(userSalvo ? JSON.parse(userSalvo) : null);
     setTelaAtual("MESAS");
     await carregarMesas();
   }
@@ -80,6 +91,12 @@ export function App() {
   async function carregarComanda(comandaId: string) {
     try {
       const data = await comandaService.buscarComanda(comandaId);
+
+      if (data.abertaPor?.nome) {
+        setMesaAtiva((prev) =>
+          prev ? { ...prev, garcom: data.abertaPor.nome } : null,
+        );
+      }
 
       const itens: ItemComanda[] = [];
       if (data.pedidos) {
@@ -109,6 +126,12 @@ export function App() {
   async function handleAbrirMesa(mesaId: string) {
     try {
       const resp = await comandaService.abrirComanda(mesaId);
+
+      // Lê o usuário logado salvo no localStorage
+      const usuarioSalvo = localStorage.getItem("@comanda:usuario");
+      const usuarioObj = usuarioSalvo ? JSON.parse(usuarioSalvo) : null;
+      const nomeAtendente = usuarioObj?.nome || "Atendente";
+
       await carregarMesas();
 
       const mesa = mesas.find((m) => m.id === mesaId);
@@ -116,6 +139,7 @@ export function App() {
         setMesaAtiva({
           ...mesa,
           status: "OCUPADA",
+          garcom: nomeAtendente,
           comandaId: resp.id,
         });
         setItensComanda([]);
@@ -200,7 +224,7 @@ export function App() {
     return (
       <Comanda
         numeroMesa={mesaAtiva.numero}
-        garcom={mesaAtiva.garcom || "Atendente"}
+        garcom={mesaAtiva.garcom || usuarioLogado?.nome || "Atendente"}
         clienteNome={mesaAtiva.clienteNome}
         itens={itensComanda}
         onBack={() => {

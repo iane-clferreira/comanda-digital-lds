@@ -63,6 +63,8 @@ export const comandaService = {
     const { data } = await api.post('/auth/login', { email, senha });
     if (data.token) {
       localStorage.setItem('@comanda:token', data.token);
+      localStorage.setItem('@comanda:usuario', JSON.stringify(data.usuario));
+
     }
     return data;
   },
