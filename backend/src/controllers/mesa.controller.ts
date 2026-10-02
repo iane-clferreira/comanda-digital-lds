@@ -18,7 +18,9 @@ export class MesaController {
       return reply.status(201).send(mesa);
     } catch (err: any) {
       if (err.message === "MESA_JA_EXISTE") {
-        return reply.status(409).send({ erro: "Já existe uma mesa com esta numeração." });
+        return reply
+          .status(409)
+          .send({ erro: "Já existe uma mesa criada com esta numeração." });
       }
       throw err;
     }

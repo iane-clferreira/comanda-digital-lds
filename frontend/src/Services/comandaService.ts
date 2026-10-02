@@ -1,10 +1,10 @@
-import { api } from './api';
+import { api } from "./api";
 
 export interface UsuarioAuth {
   id: string;
   nome: string;
   email: string;
-  funcao: 'ATENDENTE' | 'COZINHA';
+  funcao: "ATENDENTE" | "COZINHA" | "ADMIN";
 }
 
 export interface LoginResponse {
@@ -15,10 +15,10 @@ export interface LoginResponse {
 export interface MesaBackend {
   id: string;
   numero: number;
-  status: 'DISPONIVEL' | 'OCUPADA';
+  status: "DISPONIVEL" | "OCUPADA";
   comandas?: Array<{
     id: string;
-    status: 'ABERTA' | 'FECHADA';
+    status: "ABERTA" | "FECHADA";
     abertaPor?: { nome: string };
     pedidos?: Array<{
       id: string;
@@ -60,18 +60,17 @@ export interface ItemPedidoInput {
 export const comandaService = {
   // Autenticação
   async login(email: string, senha: string): Promise<LoginResponse> {
-    const { data } = await api.post('/auth/login', { email, senha });
+    const { data } = await api.post("/auth/login", { email, senha });
     if (data.token) {
-      localStorage.setItem('@comanda:token', data.token);
-      localStorage.setItem('@comanda:usuario', JSON.stringify(data.usuario));
-
+      localStorage.setItem("@comanda:token", data.token);
+      localStorage.setItem("@comanda:usuario", JSON.stringify(data.usuario));
     }
     return data;
   },
 
   // Mesas
   async listarMesas(): Promise<MesaBackend[]> {
-    const { data } = await api.get('/mesas');
+    const { data } = await api.get("/mesas");
     return data;
   },
 
@@ -95,12 +94,16 @@ export const comandaService = {
 
   // Produtos do Cardápio
   async listarProdutos(): Promise<ProdutoBackend[]> {
-    const { data } = await api.get('/produtos');
+    const { data } = await api.get("/produtos");
     return data;
   },
 
   // Lançar Pedidos na Comanda Aberta
-  async criarPedido(comandaId: string, itens: ItemPedidoInput[], observacaoGeral?: string) {
+  async criarPedido(
+    comandaId: string,
+    itens: ItemPedidoInput[],
+    observacaoGeral?: string,
+  ) {
     const { data } = await api.post(`/comandas/${comandaId}/pedidos`, {
       observacao: observacaoGeral,
       itens,

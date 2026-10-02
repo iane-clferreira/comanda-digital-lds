@@ -1,6 +1,9 @@
 import { FastifyRequest, FastifyReply } from "fastify";
 import { ProdutoService } from "../services/produto.service.js";
-import { criarProdutoSchema, listarProdutosQuerySchema } from "../validators/produto.validator.js";
+import {
+  criarProdutoSchema,
+  listarProdutosQuerySchema,
+} from "../validators/produto.validator.js";
 
 const produtoService = new ProdutoService();
 

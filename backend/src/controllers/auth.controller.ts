@@ -1,6 +1,9 @@
 import { FastifyRequest, FastifyReply } from "fastify";
 import { AuthService } from "../services/auth.service.js";
-import { registroUsuarioSchema, loginUsuarioSchema } from "../validators/auth.validator.js";
+import {
+  registroUsuarioSchema,
+  loginUsuarioSchema,
+} from "../validators/auth.validator.js";
 
 const authService = new AuthService();
 
@@ -13,7 +16,9 @@ export class AuthController {
       return reply.status(201).send(usuario);
     } catch (err: any) {
       if (err.message === "EMAIL_JA_REGISTRADO") {
-        return reply.status(409).send({ erro: "Este endereço de e-mail já se encontra registado." });
+        return reply
+          .status(409)
+          .send({ erro: "Este endereço de e-mail já se encontra registado." });
       }
       throw err;
     }
@@ -26,7 +31,7 @@ export class AuthController {
       const usuario = await authService.autenticar(dados);
       const token = request.server.jwt.sign(
         { funcao: usuario.funcao },
-        { sub: usuario.id, expiresIn: "1d" }
+        { sub: usuario.id, expiresIn: "1d" },
       );
 
       return reply.send({
@@ -35,7 +40,9 @@ export class AuthController {
       });
     } catch (err: any) {
       if (err.message === "CREDENCIAIS_INVALIDAS") {
-        return reply.status(401).send({ erro: "E-mail ou palavra-passe incorretos." });
+        return reply
+          .status(401)
+          .send({ erro: "E-mail ou senha incorretos." });
       }
       throw err;
     }

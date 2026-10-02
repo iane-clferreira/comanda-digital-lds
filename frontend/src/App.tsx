@@ -63,7 +63,7 @@ export function App() {
     }
   }
 
-  // 2. Busca inicial apenas na montagem (caso já venha logado do localStorage)
+  // 2. useEffect para carregar as mesas ao iniciar o app, caso haja token
   useEffect(() => {
     if (!localStorage.getItem("@comanda:token")) {
       return;
@@ -76,7 +76,7 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  // 3. Ação executada ao fazer Login com sucesso (Event-driven, como o linter sugeriu)
+  //2. Função para lidar com o sucesso do login, salvando o token e o usuário logado no estado e localStorage
   async function handleLoginSuccess() {
     const tokenSalvo = localStorage.getItem("@comanda:token");
     const userSalvo = localStorage.getItem("@comanda:usuario");

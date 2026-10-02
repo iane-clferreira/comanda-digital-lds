@@ -4,7 +4,9 @@ import { CriarPedidoInput } from "../validators/pedido.validator.js";
 
 export class PedidoService {
   async criar(comandaId: string, dados: CriarPedidoInput) {
-    const comanda = await prisma.comanda.findUnique({ where: { id: comandaId } });
+    const comanda = await prisma.comanda.findUnique({
+      where: { id: comandaId },
+    });
 
     if (!comanda || comanda.status !== "ABERTA") {
       throw new Error("COMANDA_INEXISTENTE_OU_FECHADA");

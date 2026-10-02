@@ -1,5 +1,8 @@
 import { prisma } from "../lib/prisma.js";
-import { CriarProdutoInput, ListarProdutosQuery } from "../validators/produto.validator.js";
+import {
+  CriarProdutoInput,
+  ListarProdutosQuery,
+} from "../validators/produto.validator.js";
 
 export class ProdutoService {
   async listar(filtros: ListarProdutosQuery) {
@@ -7,7 +10,9 @@ export class ProdutoService {
       where: {
         disponivel: true,
         categoriaId: filtros.categoriaId || undefined,
-        nome: filtros.busca ? { contains: filtros.busca, mode: "insensitive" } : undefined,
+        nome: filtros.busca
+          ? { contains: filtros.busca, mode: "insensitive" }
+          : undefined,
       },
       include: { categoria: true },
       orderBy: { nome: "asc" },

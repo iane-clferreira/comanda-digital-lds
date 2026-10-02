@@ -1,7 +1,11 @@
-import { useState, useEffect } from 'react';
-import type { ItemCarrinho, ProdutoCatalogo, CategoriaProduto } from '../../types/cardapio';
-import { comandaService } from '../../Services/comandaService';
-import styles from './Cardapio.module.css';
+import { useState, useEffect } from "react";
+import type {
+  ItemCarrinho,
+  ProdutoCatalogo,
+  CategoriaProduto,
+} from "../../types/cardapio";
+import { comandaService } from "../../Services/comandaService";
+import styles from "./Cardapio.module.css";
 
 interface CardapioProps {
   numeroMesa: number;
@@ -9,13 +13,20 @@ interface CardapioProps {
   onEnviarPedido: (itens: ItemCarrinho[]) => void;
 }
 
-export function Cardapio({ numeroMesa, onBack, onEnviarPedido }: CardapioProps) {
-  const [categoriaAtiva, setCategoriaAtiva] = useState<CategoriaProduto>('PRATOS');
-  const [busca, setBusca] = useState('');
+export function Cardapio({
+  numeroMesa,
+  onBack,
+  onEnviarPedido,
+}: CardapioProps) {
+  const [categoriaAtiva, setCategoriaAtiva] =
+    useState<CategoriaProduto>("PRATOS");
+  const [busca, setBusca] = useState("");
   const [produtos, setProdutos] = useState<ProdutoCatalogo[]>([]);
-  
+
   // Guarda a quantidade e a observação de cada produto por id
-  const [itensPedido, setItensPedido] = useState<Record<string, { quantidade: number; observacao: string }>>({});
+  const [itensPedido, setItensPedido] = useState<
+    Record<string, { quantidade: number; observacao: string }>
+  >({});
 
   useEffect(() => {
     async function carregarProdutos() {
@@ -26,11 +37,11 @@ export function Cardapio({ numeroMesa, onBack, onEnviarPedido }: CardapioProps) 
           nome: p.nome,
           descricao: p.descricao,
           preco: Number(p.preco),
-          categoria: p.categoria?.nome?.toUpperCase() || 'PRATOS',
+          categoria: p.categoria?.nome?.toUpperCase() || "PRATOS",
         }));
         setProdutos(formatados);
       } catch (err) {
-        console.error('Erro ao procurar produtos:', err);
+        console.error("Erro ao procurar produtos:", err);
       }
     }
 
@@ -39,7 +50,7 @@ export function Cardapio({ numeroMesa, onBack, onEnviarPedido }: CardapioProps) 
 
   function handleAlterarQtd(produtoId: string, delta: number) {
     setItensPedido((prev) => {
-      const atual = prev[produtoId] || { quantidade: 0, observacao: '' };
+      const atual = prev[produtoId] || { quantidade: 0, observacao: "" };
       const novaQtd = Math.max(0, atual.quantidade + delta);
       return {
         ...prev,
@@ -53,7 +64,7 @@ export function Cardapio({ numeroMesa, onBack, onEnviarPedido }: CardapioProps) 
 
   function handleAlterarObs(produtoId: string, observacao: string) {
     setItensPedido((prev) => {
-      const atual = prev[produtoId] || { quantidade: 0, observacao: '' };
+      const atual = prev[produtoId] || { quantidade: 0, observacao: "" };
       return {
         ...prev,
         [produtoId]: {
@@ -79,10 +90,13 @@ export function Cardapio({ numeroMesa, onBack, onEnviarPedido }: CardapioProps) 
       observacao: itensPedido[p.id].observacao,
     }));
 
-  const totalItens = itensSelecionados.reduce((acc, i) => acc + i.quantidade, 0);
+  const totalItens = itensSelecionados.reduce(
+    (acc, i) => acc + i.quantidade,
+    0,
+  );
   const valorTotal = itensSelecionados.reduce(
     (acc, i) => acc + i.quantidade * i.produto.preco,
-    0
+    0,
   );
 
   return (
@@ -93,7 +107,7 @@ export function Cardapio({ numeroMesa, onBack, onEnviarPedido }: CardapioProps) 
         </button>
         <div className={styles.headerInfo}>
           <h1>Cardápio Digital</h1>
-          <span>Mesa {String(numeroMesa).padStart(2, '0')}</span>
+          <span>Mesa {String(numeroMesa).padStart(2, "0")}</span>
         </div>
       </header>
 
@@ -108,26 +122,26 @@ export function Cardapio({ numeroMesa, onBack, onEnviarPedido }: CardapioProps) 
 
       <nav className={styles.categoriesBar}>
         <button
-          className={`${styles.categoryButton} ${categoriaAtiva === 'PRATOS' ? styles.categoryActive : ''}`}
-          onClick={() => setCategoriaAtiva('PRATOS')}
+          className={`${styles.categoryButton} ${categoriaAtiva === "PRATOS" ? styles.categoryActive : ""}`}
+          onClick={() => setCategoriaAtiva("PRATOS")}
         >
           Pratos Principais
         </button>
         <button
-          className={`${styles.categoryButton} ${categoriaAtiva === 'ENTRADAS' ? styles.categoryActive : ''}`}
-          onClick={() => setCategoriaAtiva('ENTRADAS')}
+          className={`${styles.categoryButton} ${categoriaAtiva === "ENTRADAS" ? styles.categoryActive : ""}`}
+          onClick={() => setCategoriaAtiva("ENTRADAS")}
         >
           Entradas
         </button>
         <button
-          className={`${styles.categoryButton} ${categoriaAtiva === 'BEBIDAS' ? styles.categoryActive : ''}`}
-          onClick={() => setCategoriaAtiva('BEBIDAS')}
+          className={`${styles.categoryButton} ${categoriaAtiva === "BEBIDAS" ? styles.categoryActive : ""}`}
+          onClick={() => setCategoriaAtiva("BEBIDAS")}
         >
           Bebidas
         </button>
         <button
-          className={`${styles.categoryButton} ${categoriaAtiva === 'SOBREMESAS' ? styles.categoryActive : ''}`}
-          onClick={() => setCategoriaAtiva('SOBREMESAS')}
+          className={`${styles.categoryButton} ${categoriaAtiva === "SOBREMESAS" ? styles.categoryActive : ""}`}
+          onClick={() => setCategoriaAtiva("SOBREMESAS")}
         >
           Sobremesas
         </button>
@@ -135,7 +149,10 @@ export function Cardapio({ numeroMesa, onBack, onEnviarPedido }: CardapioProps) 
 
       <main className={styles.productsList}>
         {produtosFiltrados.map((produto) => {
-          const dadosItem = itensPedido[produto.id] || { quantidade: 0, observacao: '' };
+          const dadosItem = itensPedido[produto.id] || {
+            quantidade: 0,
+            observacao: "",
+          };
           const qtd = dadosItem.quantidade;
 
           return (
@@ -146,7 +163,7 @@ export function Cardapio({ numeroMesa, onBack, onEnviarPedido }: CardapioProps) 
                   {produto.descricao && <p>{produto.descricao}</p>}
                 </div>
                 <span className={styles.productPrice}>
-                  R$ {produto.preco.toFixed(2).replace('.', ',')}
+                  R$ {produto.preco.toFixed(2).replace(".", ",")}
                 </span>
               </div>
 
@@ -186,13 +203,13 @@ export function Cardapio({ numeroMesa, onBack, onEnviarPedido }: CardapioProps) 
         <div className={styles.bottomContent}>
           <button
             type="button"
-            className={`${styles.sendButton} ${totalItens > 0 ? styles.sendButtonActive : ''}`}
+            className={`${styles.sendButton} ${totalItens > 0 ? styles.sendButtonActive : ""}`}
             disabled={totalItens === 0}
             onClick={() => onEnviarPedido(itensSelecionados)}
           >
             {totalItens > 0
-              ? `Enviar para Cozinha (${totalItens} ${totalItens === 1 ? 'item' : 'itens'} • R$ ${valorTotal.toFixed(2).replace('.', ',')})`
-              : 'Nenhum item selecionado'}
+              ? `Enviar para Cozinha (${totalItens} ${totalItens === 1 ? "item" : "itens"} • R$ ${valorTotal.toFixed(2).replace(".", ",")})`
+              : "Nenhum item selecionado"}
           </button>
         </div>
       </footer>

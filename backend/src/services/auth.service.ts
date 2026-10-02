@@ -1,6 +1,9 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "../lib/prisma.js";
-import { RegistroUsuarioInput, LoginUsuarioInput } from "../validators/auth.validator.js";
+import {
+  RegistroUsuarioInput,
+  LoginUsuarioInput,
+} from "../validators/auth.validator.js";
 
 export class AuthService {
   async registrar(dados: RegistroUsuarioInput) {

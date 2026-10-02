@@ -1,6 +1,9 @@
 import { FastifyRequest, FastifyReply } from "fastify";
 import { ComandaService } from "../services/comanda.service.js";
-import { mesaParamSchema, comandaParamSchema } from "../validators/comanda.validator.js";
+import {
+  mesaParamSchema,
+  comandaParamSchema,
+} from "../validators/comanda.validator.js";
 
 const comandaService = new ComandaService();
 
@@ -14,7 +17,9 @@ export class ComandaController {
       return reply.status(201).send(comanda);
     } catch (err: any) {
       if (err.message === "MESA_JA_OCUPADA") {
-        return reply.status(400).send({ erro: "Esta mesa já possui uma comanda em aberto." });
+        return reply
+          .status(400)
+          .send({ erro: "Esta mesa já possui uma comanda em aberto." });
       }
       throw err;
     }
@@ -42,7 +47,9 @@ export class ComandaController {
       return reply.send(resultado);
     } catch (err: any) {
       if (err.message === "COMANDA_INVALIDA_OU_ENCERRADA") {
-        return reply.status(400).send({ erro: "Comanda inexistente ou já finalizada." });
+        return reply
+          .status(400)
+          .send({ erro: "Comanda inexistente ou já finalizada." });
       }
       throw err;
     }

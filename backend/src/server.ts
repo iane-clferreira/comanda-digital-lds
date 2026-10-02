@@ -31,8 +31,15 @@ app.register(cors, {
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
 });
 
+// Validação do JWT
+const jwtSecret = process.env.JWT_SECRET;
+
+if (!jwtSecret) {
+  throw new Error("FATAL: A variável de ambiente JWT_SECRET não foi definida.");
+}
+
 app.register(jwt, {
-  secret: process.env.JWT_SECRET || "comanda_super_secret_jwt_key_2026",
+  secret: jwtSecret,
 });
 
 app.register(authRoutes);
@@ -45,7 +52,9 @@ const port = Number(process.env.PORT) || 3333;
 
 try {
   app.listen({ port, host: "0.0.0.0" });
-  console.log(`\nServidor Comanda Digital operacional em: http://localhost:${port}`);
+  console.log(
+    `\nServidor Comanda Digital operacional em: http://localhost:${port}`,
+  );
 } catch (err) {
   app.log.error(err);
   process.exit(1);

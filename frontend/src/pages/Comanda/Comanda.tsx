@@ -1,5 +1,5 @@
-import type { ItemComanda } from '../../types/comanda';
-import styles from './Comanda.module.css';
+import type { ItemComanda } from "../../types/comanda";
+import styles from "./Comanda.module.css";
 
 interface ComandaProps {
   numeroMesa: number;
@@ -22,7 +22,7 @@ export function Comanda({
 }: ComandaProps) {
   const totalGeral = itens.reduce(
     (acc, item) => acc + item.quantidade * item.precoUnitario,
-    0
+    0,
   );
 
   const totalItens = itens.reduce((acc, i) => acc + i.quantidade, 0);
@@ -34,7 +34,7 @@ export function Comanda({
           ←
         </button>
         <div className={styles.mesaInfo}>
-          <h1>Mesa {String(numeroMesa).padStart(2, '0')}</h1>
+          <h1>Mesa {String(numeroMesa).padStart(2, "0")}</h1>
           <span>Atendido por {garcom}</span>
         </div>
       </header>
@@ -43,13 +43,13 @@ export function Comanda({
         <div>
           <span className={styles.sessionLabel}>Cliente Responsável</span>
           <p className={styles.sessionValue}>
-            {clienteNome?.trim() ? clienteNome : 'Não informado'}
+            {clienteNome?.trim() ? clienteNome : "Não informado"}
           </p>
         </div>
-        <div style={{ textAlign: 'right' }}>
+        <div style={{ textAlign: "right" }}>
           <span className={styles.sessionLabel}>Total de Itens</span>
           <p className={styles.sessionValue}>
-            {totalItens} {totalItens === 1 ? 'item' : 'itens'}
+            {totalItens} {totalItens === 1 ? "item" : "itens"}
           </p>
         </div>
       </section>
@@ -64,23 +64,34 @@ export function Comanda({
               <div className={styles.itemDetails}>
                 <span className={styles.itemNome}>{item.nome}</span>
                 {item.observacao && (
-                  <span style={{ fontSize: '0.75rem', color: '#ea580c', fontStyle: 'italic' }}>
+                  <span
+                    style={{
+                      fontSize: "0.75rem",
+                      color: "#ea580c",
+                      fontStyle: "italic",
+                    }}
+                  >
                     Obs: {item.observacao}
                   </span>
                 )}
                 <span className={styles.itemUnitario}>
-                  Unid: R$ {item.precoUnitario.toFixed(2).replace('.', ',')}
+                  Unid: R$ {item.precoUnitario.toFixed(2).replace(".", ",")}
                 </span>
               </div>
             </div>
 
             <div className={styles.itemRight}>
               <span className={styles.itemTotal}>
-                R$ {(item.quantidade * item.precoUnitario).toFixed(2).replace('.', ',')}
+                R${" "}
+                {(item.quantidade * item.precoUnitario)
+                  .toFixed(2)
+                  .replace(".", ",")}
               </span>
               <span
                 className={`${styles.badgeStatus} ${
-                  item.status === 'PREPARANDO' ? styles.badgePreparando : styles.badgeEntregue
+                  item.status === "PREPARANDO"
+                    ? styles.badgePreparando
+                    : styles.badgeEntregue
                 }`}
               >
                 {item.status}
@@ -105,7 +116,7 @@ export function Comanda({
           onClick={() => {
             if (
               window.confirm(
-                `Deseja realmente encerrar a conta da Mesa ${numeroMesa}? Total: R$ ${totalGeral.toFixed(2).replace('.', ',')}`
+                `Deseja realmente encerrar a conta da Mesa ${numeroMesa}? Total: R$ ${totalGeral.toFixed(2).replace(".", ",")}`,
               )
             ) {
               onFecharComanda();
