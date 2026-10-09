@@ -1,15 +1,22 @@
-export type CategoriaProduto = 'PRATOS' | 'ENTRADAS' | 'BEBIDAS' | 'SOBREMESAS';
+export interface Categoria {
+  id: string;
+  nome: string;
+  _count?: { produtos: number };
+}
 
-export interface ProdutoCatalogo {
+export interface Produto {
   id: string;
   nome: string;
   descricao?: string | null;
-  preco: number;
-  categoria: string;
+  // O Prisma serializa Decimal como string
+  preco: number | string;
+  disponivel: boolean;
+  categoriaId: string;
+  categoria?: Categoria;
 }
 
 export interface ItemCarrinho {
-  produto: ProdutoCatalogo;
+  produto: Produto;
   quantidade: number;
-  observacao?: string;
+  observacao: string;
 }

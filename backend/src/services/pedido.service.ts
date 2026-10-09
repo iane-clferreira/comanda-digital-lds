@@ -42,7 +42,7 @@ export class PedidoService {
   async listarCozinha() {
     return await prisma.pedido.findMany({
       where: {
-        status: { in: ["PENDENTE", "EM_PREPARACAO"] },
+        status: { in: ["PENDENTE", "EM_PREPARACAO", "PRONTO"] },
       },
       include: {
         itens: { include: { produto: true } },

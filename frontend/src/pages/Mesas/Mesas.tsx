@@ -1,96 +1,180 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Armchair, BellRing, LayoutGrid, RefreshCw, Users, Wallet } from "lucide-react";
 import { MesaCard } from "../../components/MesaCard/MesaCard";
-import { ModalAbrirMesa } from "../../components/ModalAbrirMesa/ModalAbrirMesa";
-import type { MesaData } from "../../types/mesa";
+import { Modal } from "../../components/Modal/Modal";
+import { PageHeader } from "../../components/PageHeader/PageHeader";
+import { useAuth } from "../../contexts/auth";
+import { useToast } from "../../contexts/toast";
+import { useAgora, usePolling } from "../../hooks/usePolling";
+import { comandaService } from "../../Services/comandaService";
+import type { Mesa } from "../../types/mesa";
+import { formatarMesa, formatarMoeda, mensagemErro, totalPedidos } from "../../utils/format";
 import styles from "./Mesas.module.css";
 
-interface MesasProps {
-  mesas: MesaData[];
-  onOpenComanda: (mesa: MesaData) => void;
-  onAbrirMesa: (mesaId: string, garcom: string) => void;
-}
+type Filtro = "TODAS" | "DISPONIVEIS" | "OCUPADAS" | "MINHAS";
 
-type FiltroStatus = "TODAS" | "DISPONIVEIS" | "OCUPADAS";
+export function Mesas() {
+  const { usuario } = useAuth();
+  const { mostrar } = useToast();
+  const navigate = useNavigate();
+  const agora = useAgora();
 
-export function Mesas({ mesas, onOpenComanda, onAbrirMesa }: MesasProps) {
-  const [filtro, setFiltro] = useState<FiltroStatus>("TODAS");
-  const [mesaParaAbrir, setMesaParaAbrir] = useState<MesaData | null>(null);
+  const [mesas, setMesas] = useState<Mesa[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [filtro, setFiltro] = useState<Filtro>("TODAS");
+  const [mesaParaAbrir, setMesaParaAbrir] = useState<Mesa | null>(null);
+  const [abrindo, setAbrindo] = useState(false);
 
-  // 1. Resgata o usuário logado no localStorage
-  const usuarioSalvo = localStorage.getItem("@comanda:usuario");
-  const usuarioObj = usuarioSalvo ? JSON.parse(usuarioSalvo) : null;
-  const nomeLogado = usuarioObj?.nome || "Atendente";
+  async function carregarMesas() {
+    try {
+      setMesas(await comandaService.listarMesas());
+    } catch (err) {
+      mostrar(mensagemErro(err, "Erro ao carregar as mesas."), "erro");
+    } finally {
+      setCarregando(false);
+    }
+  }
 
-  const disponiveisCount = mesas.filter(
-    (m) => m.status === "DISPONIVEL",
-  ).length;
-  const ocupadasCount = mesas.filter((m) => m.status === "OCUPADA").length;
+  usePolling(carregarMesas, 15000);
+
+  const ocupadas = mesas.filter((m) => m.status === "OCUPADA");
+  const minhas = ocupadas.filter((m) => m.comandas?.[0]?.abertaPor?.id === usuario?.id);
+  const pedidosProntos = ocupadas.reduce(
+    (acc, m) => acc + (m.comandas?.[0]?.pedidos?.filter((p) => p.status === "PRONTO").length ?? 0),
+    0,
+  );
+  const emAberto = ocupadas.reduce((acc, m) => acc + totalPedidos(m.comandas?.[0]?.pedidos), 0);
 
   const mesasFiltradas = mesas.filter((mesa) => {
     if (filtro === "DISPONIVEIS") return mesa.status === "DISPONIVEL";
     if (filtro === "OCUPADAS") return mesa.status === "OCUPADA";
+    if (filtro === "MINHAS") return minhas.includes(mesa);
     return true;
   });
 
-  function handleSelectMesa(mesa: MesaData) {
-    if (mesa.status === "OCUPADA") {
-      onOpenComanda(mesa);
+  const filtros: Array<{ id: Filtro; rotulo: string; total: number }> = [
+    { id: "TODAS", rotulo: "Todas", total: mesas.length },
+    { id: "DISPONIVEIS", rotulo: "Disponíveis", total: mesas.length - ocupadas.length },
+    { id: "OCUPADAS", rotulo: "Ocupadas", total: ocupadas.length },
+    { id: "MINHAS", rotulo: "Minhas mesas", total: minhas.length },
+  ];
+
+  function handleSelecionar(mesa: Mesa) {
+    const comanda = mesa.comandas?.[0];
+    if (mesa.status === "OCUPADA" && comanda) {
+      navigate(`/comandas/${comanda.id}`);
     } else {
       setMesaParaAbrir(mesa);
     }
   }
 
-  function handleConfirmarAbertura(mesaId: string, garcom: string) {
-    onAbrirMesa(mesaId, garcom);
-    setMesaParaAbrir(null);
+  async function handleAbrirMesa() {
+    if (!mesaParaAbrir) return;
+    setAbrindo(true);
+    try {
+      const comanda = await comandaService.abrirComanda(mesaParaAbrir.id);
+      mostrar(`${formatarMesa(mesaParaAbrir.numero)} aberta. Lance o primeiro pedido.`);
+      // Fluxo direto: abriu a mesa, já vai para o cardápio
+      navigate(`/comandas/${comanda.id}/cardapio`);
+    } catch (err) {
+      mostrar(mensagemErro(err, "Não foi possível abrir a mesa."), "erro");
+      setAbrindo(false);
+      setMesaParaAbrir(null);
+      void carregarMesas();
+    }
   }
 
-  return (
-    <div className={styles.container}>
-      <header className={styles.header}>
-        <div className={styles.operatorInfo}>
-          <h2>Estação de Serviço</h2>
-          {/*exibe o usuario que está logado de verdade}*/}
-          <span>
-            {nomeLogado} ({usuarioObj?.funcao || "Atendente"})
-          </span>
-        </div>
-      </header>
+  const resumo = [
+    { icone: Armchair, rotulo: "Mesas livres", valor: mesas.length - ocupadas.length, cor: "verde" },
+    { icone: Users, rotulo: "Mesas ocupadas", valor: ocupadas.length, cor: "vermelho" },
+    { icone: BellRing, rotulo: "Pedidos prontos", valor: pedidosProntos, cor: "azul" },
+    { icone: Wallet, rotulo: "Em aberto", valor: formatarMoeda(emAberto), cor: "neutro" },
+  ];
 
-      <nav className={styles.tabsContainer}>
-        <button
-          className={`${styles.tab} ${filtro === "TODAS" ? styles.tabActive : ""}`}
-          onClick={() => setFiltro("TODAS")}
-        >
-          Todas ({mesas.length})
-        </button>
-        <button
-          className={`${styles.tab} ${filtro === "DISPONIVEIS" ? styles.tabActive : ""}`}
-          onClick={() => setFiltro("DISPONIVEIS")}
-        >
-          Disponíveis ({disponiveisCount})
-        </button>
-        <button
-          className={`${styles.tab} ${filtro === "OCUPADAS" ? styles.tabActive : ""}`}
-          onClick={() => setFiltro("OCUPADAS")}
-        >
-          Ocupadas ({ocupadasCount})
-        </button>
+  return (
+    <>
+      <PageHeader
+        titulo="Salão"
+        descricao={`Olá, ${usuario?.nome.split(" ")[0]}. Selecione uma mesa para abrir ou acompanhar o atendimento.`}
+        acoes={
+          <button type="button" className="btn btn-secondary" onClick={() => void carregarMesas()}>
+            <RefreshCw size={16} />
+            Atualizar
+          </button>
+        }
+      />
+
+      <section className={styles.resumo}>
+        {resumo.map(({ icone: Icone, rotulo, valor, cor }) => (
+          <div key={rotulo} className={`card ${styles.resumoCard}`}>
+            <span className={`${styles.resumoIcone} ${styles[cor]}`}>
+              <Icone size={18} />
+            </span>
+            <div>
+              <span className={styles.resumoRotulo}>{rotulo}</span>
+              <strong className="tabular">{valor}</strong>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <nav className={`pill-group ${styles.filtros}`} aria-label="Filtrar mesas">
+        {filtros.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            className={`pill ${filtro === f.id ? "pill-active" : ""}`}
+            onClick={() => setFiltro(f.id)}
+          >
+            {f.rotulo} ({f.total})
+          </button>
+        ))}
       </nav>
 
-      <main className={styles.grid}>
-        {mesasFiltradas.map((mesa) => (
-          <MesaCard key={mesa.id} mesa={mesa} onClick={handleSelectMesa} />
-        ))}
-      </main>
+      {carregando ? (
+        <div className="empty-state">Carregando mesas...</div>
+      ) : mesasFiltradas.length === 0 ? (
+        <div className="empty-state card">
+          <LayoutGrid size={32} />
+          <strong>Nenhuma mesa neste filtro</strong>
+          <span>Experimente outro filtro ou peça ao administrador para cadastrar mesas.</span>
+        </div>
+      ) : (
+        <section className={styles.grid}>
+          {mesasFiltradas.map((mesa) => (
+            <MesaCard key={mesa.id} mesa={mesa} agora={agora} onClick={handleSelecionar} />
+          ))}
+        </section>
+      )}
 
       {mesaParaAbrir && (
-        <ModalAbrirMesa
-          mesa={mesaParaAbrir}
-          onConfirm={handleConfirmarAbertura}
-          onCancel={() => setMesaParaAbrir(null)}
-        />
+        <Modal
+          titulo={`Abrir ${formatarMesa(mesaParaAbrir.numero)}`}
+          descricao="Uma nova comanda será iniciada e a mesa ficará ocupada."
+          onClose={() => setMesaParaAbrir(null)}
+          acoes={
+            <>
+              <button type="button" className="btn btn-secondary" onClick={() => setMesaParaAbrir(null)}>
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={abrindo}
+                onClick={() => void handleAbrirMesa()}
+              >
+                {abrindo ? "Abrindo..." : "Abrir e lançar pedido"}
+              </button>
+            </>
+          }
+        >
+          <div className={styles.responsavel}>
+            <span>Garçom responsável</span>
+            <strong>{usuario?.nome}</strong>
+          </div>
+        </Modal>
       )}
-    </div>
+    </>
   );
 }

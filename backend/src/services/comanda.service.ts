@@ -33,6 +33,7 @@ export class ComandaService {
         mesa: true,
         abertaPor: { select: { id: true, nome: true } },
         pedidos: {
+          orderBy: { criadoEm: "asc" },
           include: {
             itens: {
               include: { produto: true },

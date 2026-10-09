@@ -1,0 +1,162 @@
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 240px;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background-color: #eaeef5;
+}
+
+.colunaHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 4px;
+}
+
+.colunaHeader h2 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.colunaHeader span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.contador {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background-color: var(--bg-surface);
+  color: var(--text) !important;
+  font-size: 0.85rem !important;
+  font-weight: 700;
+}
+
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 32px 8px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text-faint);
+  font-size: 0.85rem;
+}
+
+.ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-left: 4px solid var(--border-strong);
+}
+
+.coluna:nth-child(2) .ticket {
+  border-left-color: #f59e0b;
+}
+
+.coluna:nth-child(3) .ticket {
+  border-left-color: var(--success);
+}
+
+.atrasado {
+  border-left-color: var(--danger) !important;
+  background-color: #fffafa;
+}
+
+.atrasado .tempo {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.ticketHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ticketHeader strong {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.tempo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.itens {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+}
+
+.itens li {
+  display: flex;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.itens li div {
+  display: flex;
+  flex-direction: column;
+}
+
+.qtd {
+  min-width: 28px;
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.obs {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #c2410c;
+}
+
+.obsPedido {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--warning-soft);
+  color: var(--warning);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ticketAcoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+@media (max-width: 960px) {
+  .board {
+    grid-template-columns: 1fr;
+  }
+
+  .coluna {
+    min-height: 0;
+  }
+}

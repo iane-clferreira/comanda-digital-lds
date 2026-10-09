@@ -3,6 +3,12 @@ import { z } from "zod";
 export const listarProdutosQuerySchema = z.object({
   busca: z.string().optional(),
   categoriaId: z.string().uuid("Identificador de categoria inválido.").optional(),
+  // Quando "true", inclui também os produtos indisponíveis (uso do administrador)
+  todos: z.enum(["true", "false"]).optional(),
+});
+
+export const produtoParamSchema = z.object({
+  id: z.string().uuid("Identificador de produto inválido."),
 });
 
 export const criarProdutoSchema = z.object({
@@ -12,5 +18,13 @@ export const criarProdutoSchema = z.object({
   categoriaId: z.string().uuid("Identificador de categoria inválido."),
 });
 
+export const atualizarProdutoSchema = criarProdutoSchema
+  .extend({
+    descricao: z.string().nullable().optional(),
+    disponivel: z.boolean(),
+  })
+  .partial();
+
 export type ListarProdutosQuery = z.infer<typeof listarProdutosQuerySchema>;
 export type CriarProdutoInput = z.infer<typeof criarProdutoSchema>;
+export type AtualizarProdutoInput = z.infer<typeof atualizarProdutoSchema>;

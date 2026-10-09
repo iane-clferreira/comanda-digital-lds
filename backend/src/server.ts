@@ -8,6 +8,8 @@ import { mesaRoutes } from "./routes/mesa.routes.js";
 import { produtoRoutes } from "./routes/produto.routes.js";
 import { comandaRoutes } from "./routes/comanda.routes.js";
 import { pedidoRoutes } from "./routes/pedido.routes.js";
+import { categoriaRoutes } from "./routes/categoria.routes.js";
+import { usuarioRoutes } from "./routes/usuario.routes.js";
 
 const app = Fastify({
   logger: true,
@@ -47,6 +49,8 @@ app.register(mesaRoutes);
 app.register(produtoRoutes);
 app.register(comandaRoutes);
 app.register(pedidoRoutes);
+app.register(categoriaRoutes);
+app.register(usuarioRoutes);
 
 const port = Number(process.env.PORT) || 3333;
 

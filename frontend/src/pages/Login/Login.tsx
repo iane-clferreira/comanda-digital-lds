@@ -1,168 +1,136 @@
-import React, { useState } from "react";
-import axios from "axios";
-import { comandaService } from "../../Services/comandaService";
+import { useState, type FormEvent } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { ChefHat, Eye, EyeOff, LayoutGrid, Lock, Mail, Settings } from "lucide-react";
+import { rotaInicial, useAuth } from "../../contexts/auth";
+import { Logo } from "../../components/Layout/AppLayout";
+import { mensagemErro } from "../../utils/format";
+import styles from "./Login.module.css";
 
-//Falta arruma a estrututura do projeto
-interface LoginProps {
-  onLoginSuccess: () => void;
-}
+const DESTAQUES = [
+  { icone: LayoutGrid, texto: "Mapa do salão em tempo real" },
+  { icone: ChefHat, texto: "Pedidos enviados direto para a cozinha" },
+  { icone: Settings, texto: "Cardápio, mesas e equipe em um só lugar" },
+];
 
-export function Login({ onLoginSuccess }: LoginProps) {
+export function Login() {
+  const { usuario, login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [mostrarSenha, setMostrarSenha] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  if (usuario) {
+    return <Navigate to={rotaInicial(usuario.funcao)} replace />;
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setCarregando(true);
     setErro("");
 
     try {
-      await comandaService.login(email, senha);
-      onLoginSuccess();
+      const logado = await login(email, senha);
+      const destino = (location.state as { from?: string } | null)?.from;
+      navigate(destino ?? rotaInicial(logado.funcao), { replace: true });
     } catch (err) {
-      console.error(err);
-
-      // Checagem para erros de API
-      if (axios.isAxiosError(err)) {
-        const mensagemApi = err.response?.data?.erro;
-        setErro(
-          typeof mensagemApi === "string"
-            ? mensagemApi
-            : "Falha na autenticação. Verifique os dados.",
-        );
-      } else {
-        setErro("Ocorreu um erro inesperado.");
-      }
-    } finally {
+      setErro(mensagemErro(err, "Falha na autenticação. Verifique os dados."));
       setCarregando(false);
     }
   }
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "#f8fafc",
-        padding: "16px",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: "380px",
-          width: "100%",
-          backgroundColor: "#ffffff",
-          padding: "28px",
-          borderRadius: "12px",
-          boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
-        }}
-      >
-        <h2
-          style={{
-            fontSize: "1.4rem",
-            fontWeight: 700,
-            color: "#0f172a",
-            marginBottom: "6px",
-          }}
-        >
-          Comanda Digital
-        </h2>
-        <p
-          style={{
-            fontSize: "0.85rem",
-            color: "#64748b",
-            marginBottom: "20px",
-          }}
-        >
-          Entre com as suas credenciais para acessar o salão.
-        </p>
+    <div className={styles.page}>
+      <aside className={styles.brand}>
+        <div className={styles.brandLogo}>
+          <Logo />
+        </div>
+        <div className={styles.brandBody}>
+          <h1>Atendimento mais ágil, do salão à cozinha.</h1>
+          <p>Abra mesas, lance pedidos e acompanhe o preparo sem papel.</p>
+          <ul>
+            {DESTAQUES.map(({ icone: Icone, texto }) => (
+              <li key={texto}>
+                <span>
+                  <Icone size={16} />
+                </span>
+                {texto}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <small>© {new Date().getFullYear()} ComandaDigital</small>
+      </aside>
 
-        {erro && (
-          <div
-            style={{
-              backgroundColor: "#fee2e2",
-              color: "#b91c1c",
-              padding: "10px",
-              borderRadius: "6px",
-              fontSize: "0.85rem",
-              marginBottom: "16px",
-            }}
-          >
-            {erro}
+      <section className={styles.formArea}>
+        <div className={styles.formCard}>
+          <div className={styles.mobileLogo}>
+            <Logo />
           </div>
-        )}
 
-        <form
-          onSubmit={handleSubmit}
-          style={{ display: "flex", flexDirection: "column", gap: "14px" }}
-        >
-          <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-            <label
-              style={{ fontSize: "0.85rem", fontWeight: 600, color: "#334155" }}
+          <header>
+            <h2>Acesso ao sistema</h2>
+            <p>Entre com suas credenciais. Seu perfil é identificado automaticamente.</p>
+          </header>
+
+          {erro && <div className="form-error">{erro}</div>}
+
+          <form onSubmit={handleSubmit} className={styles.form}>
+            <div className="field">
+              <label htmlFor="email">E-mail</label>
+              <div className={styles.inputIcon}>
+                <Mail size={18} />
+                <input
+                  id="email"
+                  className="input"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  autoFocus
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="voce@restaurante.com"
+                />
+              </div>
+            </div>
+
+            <div className="field">
+              <label htmlFor="senha">Senha</label>
+              <div className={styles.inputIcon}>
+                <Lock size={18} />
+                <input
+                  id="senha"
+                  className="input"
+                  type={mostrarSenha ? "text" : "password"}
+                  required
+                  autoComplete="current-password"
+                  value={senha}
+                  onChange={(e) => setSenha(e.target.value)}
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  className={styles.toggleSenha}
+                  onClick={() => setMostrarSenha((v) => !v)}
+                  aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+                >
+                  {mostrarSenha ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="btn btn-primary btn-lg btn-block"
+              disabled={carregando}
             >
-              E-mail
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="ex: garcom@restaurante.com"
-              style={{
-                padding: "10px 12px",
-                borderRadius: "8px",
-                border: "1px solid #cbd5e1",
-                outline: "none",
-                fontSize: "0.9rem",
-              }}
-            />
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-            <label
-              style={{ fontSize: "0.85rem", fontWeight: 600, color: "#334155" }}
-            >
-              Senha
-            </label>
-            <input
-              type="password"
-              required
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              placeholder="••••••••"
-              style={{
-                padding: "10px 12px",
-                borderRadius: "8px",
-                border: "1px solid #cbd5e1",
-                outline: "none",
-                fontSize: "0.9rem",
-              }}
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={carregando}
-            style={{
-              marginTop: "8px",
-              padding: "12px",
-              backgroundColor: "#0284c7",
-              color: "#ffffff",
-              border: "none",
-              borderRadius: "8px",
-              fontWeight: 700,
-              fontSize: "0.95rem",
-              cursor: carregando ? "not-allowed" : "pointer",
-            }}
-          >
-            {carregando ? "Entrando..." : "Entrar no Sistema"}
-          </button>
-        </form>
-      </div>
+              {carregando ? "Entrando..." : "Entrar no sistema"}
+            </button>
+          </form>
+        </div>
+      </section>
     </div>
   );
 }

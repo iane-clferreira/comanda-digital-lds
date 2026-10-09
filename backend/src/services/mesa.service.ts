@@ -10,7 +10,7 @@ export class MesaService {
           take: 1,
           include: {
             abertaPor: {
-              select: { nome: true },
+              select: { id: true, nome: true },
             },
             pedidos: {
               include: {
