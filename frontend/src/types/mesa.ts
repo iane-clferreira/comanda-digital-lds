@@ -1,11 +1,11 @@
-export type StatusMesa = 'DISPONIVEL' | 'OCUPADA';
+import type { Comanda } from "./comanda";
 
-export interface MesaData {
-  id: string; // UUID do backend
+export type StatusMesa = "DISPONIVEL" | "OCUPADA";
+
+export interface Mesa {
+  id: string;
   numero: number;
   status: StatusMesa;
-  garcom?: string;
-  clienteNome?: string;
-  total?: number;
-  comandaId?: string; // ID da comanda aberta no momento
+  // O backend retorna apenas a comanda ABERTA (no máximo uma)
+  comandas?: Comanda[];
 }

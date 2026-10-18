@@ -8,6 +8,6 @@ export async function pedidoRoutes(app: FastifyInstance) {
   app.addHook("onRequest", autenticar);
 
   app.post("/comandas/:comandaId/pedidos", pedidoController.criar);
-  app.get("/cozinha/pedidos", { preHandler: [autorizar(["COZINHA"])] }, pedidoController.listarCozinha);
+  app.get("/cozinha/pedidos", { preHandler: [autorizar(["COZINHA", "ADMIN"])] }, pedidoController.listarCozinha);
   app.patch("/pedidos/:id/status", pedidoController.atualizarStatus);
 }

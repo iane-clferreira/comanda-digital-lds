@@ -1,87 +1,41 @@
 import { api } from "./api";
-
-export interface UsuarioAuth {
-  id: string;
-  nome: string;
-  email: string;
-  funcao: "ATENDENTE" | "COZINHA" | "ADMIN";
-}
+import type { UsuarioLogado } from "../types/usuario";
+import type { Mesa } from "../types/mesa";
+import type { Categoria, Produto } from "../types/cardapio";
+import type {
+  Comanda,
+  ItemPedidoInput,
+  Pedido,
+  PedidoCozinha,
+  StatusPedido,
+} from "../types/comanda";
 
 export interface LoginResponse {
   token: string;
-  usuario?: UsuarioAuth;
-}
-
-export interface MesaBackend {
-  id: string;
-  numero: number;
-  status: "DISPONIVEL" | "OCUPADA";
-  comandas?: Array<{
-    id: string;
-    status: "ABERTA" | "FECHADA";
-    abertaPor?: { nome: string };
-    pedidos?: Array<{
-      id: string;
-      status: string;
-      itens: Array<{
-        id: string;
-        quantidade: number;
-        precoUnitario: number | string;
-        observacao?: string | null;
-        produto?: {
-          id: string;
-          nome: string;
-          preco: number | string;
-        };
-      }>;
-    }>;
-  }>;
-}
-
-export interface ProdutoBackend {
-  id: string;
-  nome: string;
-  descricao?: string | null;
-  preco: number | string;
-  disponivel: boolean;
-  categoriaId: string;
-  categoria?: {
-    id: string;
-    nome: string;
-  };
-}
-
-export interface ItemPedidoInput {
-  produtoId: string;
-  quantidade: number;
-  observacao?: string;
+  usuario: UsuarioLogado;
 }
 
 export const comandaService = {
   // Autenticação
   async login(email: string, senha: string): Promise<LoginResponse> {
     const { data } = await api.post("/auth/login", { email, senha });
-    if (data.token) {
-      localStorage.setItem("@comanda:token", data.token);
-      localStorage.setItem("@comanda:usuario", JSON.stringify(data.usuario));
-    }
     return data;
   },
 
   // Mesas
-  async listarMesas(): Promise<MesaBackend[]> {
+  async listarMesas(): Promise<Mesa[]> {
     const { data } = await api.get("/mesas");
     return data;
   },
 
   // Abrir Comanda na Mesa
-  async abrirComanda(mesaId: string) {
+  async abrirComanda(mesaId: string): Promise<Comanda> {
     const { data } = await api.post(`/mesas/${mesaId}/comanda`);
     return data;
   },
 
   // Buscar detalhes de uma Comanda
-  async buscarComanda(comandaId: string) {
+  async buscarComanda(comandaId: string): Promise<Comanda> {
     const { data } = await api.get(`/comandas/${comandaId}`);
     return data;
   },
@@ -92,9 +46,14 @@ export const comandaService = {
     return data;
   },
 
-  // Produtos do Cardápio
-  async listarProdutos(): Promise<ProdutoBackend[]> {
+  // Produtos do Cardápio (apenas disponíveis)
+  async listarProdutos(): Promise<Produto[]> {
     const { data } = await api.get("/produtos");
+    return data;
+  },
+
+  async listarCategorias(): Promise<Categoria[]> {
+    const { data } = await api.get("/categorias");
     return data;
   },
 
@@ -103,11 +62,22 @@ export const comandaService = {
     comandaId: string,
     itens: ItemPedidoInput[],
     observacaoGeral?: string,
-  ) {
+  ): Promise<Pedido> {
     const { data } = await api.post(`/comandas/${comandaId}/pedidos`, {
       observacao: observacaoGeral,
       itens,
     });
+    return data;
+  },
+
+  // Cozinha
+  async listarPedidosCozinha(): Promise<PedidoCozinha[]> {
+    const { data } = await api.get("/cozinha/pedidos");
+    return data;
+  },
+
+  async atualizarStatusPedido(pedidoId: string, status: StatusPedido) {
+    const { data } = await api.patch(`/pedidos/${pedidoId}/status`, { status });
     return data;
   },
 };

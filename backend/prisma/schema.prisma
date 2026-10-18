@@ -48,6 +48,8 @@ model Mesa {
   id     String     @id @default(uuid())
   numero Int        @unique
   status StatusMesa @default(DISPONIVEL)
+  // Mesas com histórico de comandas não são apagadas, apenas desativadas
+  ativa  Boolean    @default(true)
 
   comandas Comanda[]
 
@@ -56,8 +58,10 @@ model Mesa {
 }
 
 model Categoria {
-  id   String @id @default(uuid())
-  nome String @unique
+  id    String  @id @default(uuid())
+  nome  String  @unique
+  // Categorias com produtos no histórico não são apagadas, apenas desativadas
+  ativa Boolean @default(true)
 
   produtos Produto[]
 
@@ -71,6 +75,8 @@ model Produto {
   descricao  String?
   preco      Decimal @db.Decimal(10, 2)
   disponivel Boolean @default(true)
+  // Produtos já pedidos não são apagados, apenas desativados
+  ativo      Boolean @default(true)
 
   categoriaId String
   categoria   Categoria @relation(fields: [categoriaId], references: [id])
