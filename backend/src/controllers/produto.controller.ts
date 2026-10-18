@@ -36,4 +36,18 @@ export class ProdutoController {
       throw err;
     }
   }
+
+  async excluir(request: FastifyRequest, reply: FastifyReply) {
+    const { id } = produtoParamSchema.parse(request.params);
+
+    try {
+      await produtoService.excluir(id);
+      return reply.status(204).send();
+    } catch (err: any) {
+      if (err.message === "PRODUTO_NAO_ENCONTRADO") {
+        return reply.status(404).send({ erro: "Produto não encontrado." });
+      }
+      throw err;
+    }
+  }
 }

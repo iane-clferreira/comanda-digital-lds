@@ -9,4 +9,5 @@ export async function categoriaRoutes(app: FastifyInstance) {
 
   app.get("/categorias", categoriaController.listar);
   app.post("/categorias", { preHandler: [autorizar(["ADMIN"])] }, categoriaController.criar);
+  app.delete("/categorias/:id", { preHandler: [autorizar(["ADMIN"])] }, categoriaController.excluir);
 }

@@ -9,4 +9,5 @@ export async function mesaRoutes(app: FastifyInstance) {
 
   app.get("/mesas", mesaController.listar);
   app.post("/mesas", { preHandler: [autorizar(["ADMIN"])] }, mesaController.criar);
+  app.delete("/mesas/:id", { preHandler: [autorizar(["ADMIN"])] }, mesaController.excluir);
 }

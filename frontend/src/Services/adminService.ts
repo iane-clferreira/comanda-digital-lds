@@ -37,16 +37,28 @@ export const adminService = {
     return data;
   },
 
+  async excluirProduto(id: string) {
+    await api.delete(`/produtos/${id}`);
+  },
+
   // Categorias
   async criarCategoria(nome: string): Promise<Categoria> {
     const { data } = await api.post("/categorias", { nome });
     return data;
   },
 
+  async excluirCategoria(id: string) {
+    await api.delete(`/categorias/${id}`);
+  },
+
   // Mesas
   async criarMesa(numero: number): Promise<Mesa> {
     const { data } = await api.post("/mesas", { numero });
     return data;
+  },
+
+  async excluirMesa(id: string) {
+    await api.delete(`/mesas/${id}`);
   },
 
   // Equipe

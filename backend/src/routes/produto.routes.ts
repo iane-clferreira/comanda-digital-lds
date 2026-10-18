@@ -10,4 +10,5 @@ export async function produtoRoutes(app: FastifyInstance) {
   app.get("/produtos", produtoController.listar);
   app.post("/produtos", { preHandler: [autorizar(["ADMIN"])] }, produtoController.criar);
   app.put("/produtos/:id", { preHandler: [autorizar(["ADMIN"])] }, produtoController.atualizar);
+  app.delete("/produtos/:id", { preHandler: [autorizar(["ADMIN"])] }, produtoController.excluir);
 }

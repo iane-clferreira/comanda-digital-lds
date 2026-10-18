@@ -34,6 +34,7 @@ const COLUNAS: Array<{
     status: "PRONTO",
     titulo: "Prontos",
     descricao: "Aguardando o garçom servir",
+    acao: { rotulo: "Marcar como servido", proximo: "ENTREGUE", classe: "btn-secondary" },
   },
 ];
 
@@ -120,6 +121,7 @@ export function Cozinha() {
                   lista.map((pedido) => {
                     const espera = minutosDesde(pedido.criadoEm, agora);
                     const atrasado = coluna.status !== "PRONTO" && espera >= MINUTOS_ALERTA;
+                    const acao = coluna.acao;
                     return (
                       <article
                         key={pedido.id}
@@ -151,7 +153,7 @@ export function Cozinha() {
                           <p className={styles.obsPedido}>{pedido.observacao}</p>
                         )}
 
-                        {coluna.acao && (
+                        {acao && (
                           <div className={styles.ticketAcoes}>
                             {coluna.status === "PENDENTE" && (
                               <button
@@ -164,11 +166,11 @@ export function Cozinha() {
                             )}
                             <button
                               type="button"
-                              className={`btn btn-sm ${coluna.acao.classe}`}
+                              className={`btn btn-sm ${acao.classe}`}
                               disabled={atualizando === pedido.id}
-                              onClick={() => void mudarStatus(pedido, coluna.acao!.proximo)}
+                              onClick={() => void mudarStatus(pedido, acao.proximo)}
                             >
-                              {coluna.acao.rotulo}
+                              {acao.rotulo}
                             </button>
                           </div>
                         )}

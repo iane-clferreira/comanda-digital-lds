@@ -10,14 +10,14 @@ Cada perfil de usuário acessa apenas as telas que lhe dizem respeito.
 |---|---|---|
 | **Garçom** (`ATENDENTE`) | Salão, Comanda, Cardápio | Abre mesas, lança pedidos, marca pedidos como entregues e encerra a conta |
 | **Cozinha** (`COZINHA`) | Cozinha | Acompanha os pedidos e avança o status: na fila → em preparo → pronto |
-| **Administrador** (`ADMIN`) | Todas, mais Administração | Cadastra produtos, categorias, mesas e membros da equipe |
+| **Administrador** (`ADMIN`) | Todas, mais Administração | Cadastra, edita e exclui produtos, categorias e mesas; cadastra membros da equipe |
 
 ### Fluxo de atendimento
 
 1. O garçom escolhe uma mesa livre no **Salão** e abre a mesa. Uma comanda é criada em seu nome.
 2. Ele é levado direto ao **Cardápio**, monta o pedido (com observações por item) e envia para a cozinha.
 3. A **Cozinha** vê o pedido na fila, inicia o preparo e o marca como pronto.
-4. No Salão, a mesa passa a exibir o aviso de "pedido pronto". O garçom serve e marca o pedido como **entregue** na comanda.
+4. O pedido aparece no painel **Prontos para servir**, no topo do Salão. O garçom leva à mesa e clica em **Servido**. Isso também pode ser feito na própria comanda ou, pela cozinha, na coluna "Prontos".
 5. Ao final, o garçom **encerra a conta**: a comanda é fechada e a mesa volta a ficar disponível.
 
 As telas de Salão, Comanda e Cozinha se atualizam sozinhas a cada 10–15 segundos.
@@ -168,7 +168,8 @@ Todas as rotas, exceto as de `/auth`, exigem o cabeçalho `Authorization: Bearer
 | POST | `/auth/login` | público | Login, retorna token e usuário |
 | POST | `/auth/register` | público | Cadastro de usuário |
 | GET | `/mesas` | autenticado | Lista mesas com a comanda aberta |
-| POST | `/mesas` | ADMIN | Cadastra mesa |
+| POST | `/mesas` | ADMIN | Cadastra mesa (reativa se o número já foi excluído) |
+| DELETE | `/mesas/:id` | ADMIN | Exclui mesa livre |
 | POST | `/mesas/:mesaId/comanda` | autenticado | Abre comanda na mesa |
 | GET | `/comandas/:id` | autenticado | Detalhes da comanda com pedidos |
 | PATCH | `/comandas/:id/fechar` | autenticado | Encerra a conta e libera a mesa |
@@ -178,12 +179,16 @@ Todas as rotas, exceto as de `/auth`, exigem o cabeçalho `Authorization: Bearer
 | GET | `/produtos` | autenticado | Produtos disponíveis (`?todos=true` inclui os indisponíveis) |
 | POST | `/produtos` | ADMIN | Cadastra produto |
 | PUT | `/produtos/:id` | ADMIN | Edita produto ou disponibilidade |
+| DELETE | `/produtos/:id` | ADMIN | Exclui produto |
 | GET | `/categorias` | autenticado | Lista categorias |
 | POST | `/categorias` | ADMIN | Cadastra categoria |
+| DELETE | `/categorias/:id` | ADMIN | Exclui categoria sem produtos |
 | GET | `/usuarios` | ADMIN | Lista a equipe |
 | POST | `/usuarios` | ADMIN | Cadastra membro da equipe |
 
 Status de pedido: `PENDENTE` → `EM_PREPARACAO` → `PRONTO` → `ENTREGUE` (ou `CANCELADO`, que não entra na conta).
+
+**Exclusões:** mesas, produtos e categorias que já fazem parte do histórico de comandas são apenas desativados (campo `ativa`/`ativo`), para que extratos antigos continuem corretos. Os demais são apagados de fato. Uma mesa ocupada não pode ser excluída, nem uma categoria que ainda tenha produtos.
 
 ## Solução de problemas
 

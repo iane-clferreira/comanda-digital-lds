@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { BookOpen, Pencil, Plus, Tag } from "lucide-react";
+import { BookOpen, Pencil, Plus, Tag, Trash } from "lucide-react";
 import { Modal } from "../../components/Modal/Modal";
 import { useToast } from "../../contexts/toast";
 import { useAoMontar } from "../../hooks/usePolling";
@@ -29,7 +29,9 @@ export function ProdutosAdmin() {
   // null = modal fechado; "novo" = criação; Produto = edição
   const [editando, setEditando] = useState<Produto | "novo" | null>(null);
   const [form, setForm] = useState<FormProduto>(FORM_VAZIO);
-  const [novaCategoria, setNovaCategoria] = useState<string | null>(null);
+  const [categoriasAbertas, setCategoriasAbertas] = useState(false);
+  const [nomeCategoria, setNomeCategoria] = useState("");
+  const [paraExcluir, setParaExcluir] = useState<Produto | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [erroForm, setErroForm] = useState("");
 
@@ -125,15 +127,42 @@ export function ProdutosAdmin() {
     }
   }
 
+  async function excluirProduto() {
+    if (!paraExcluir) return;
+    setSalvando(true);
+    try {
+      await adminService.excluirProduto(paraExcluir.id);
+      mostrar(`"${paraExcluir.nome}" excluído do cardápio.`, "info");
+      setParaExcluir(null);
+      await carregar();
+    } catch (err) {
+      mostrar(mensagemErro(err, "Não foi possível excluir o produto."), "erro");
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  async function excluirCategoria(categoria: Categoria) {
+    setErroForm("");
+    try {
+      await adminService.excluirCategoria(categoria.id);
+      mostrar(`Categoria "${categoria.nome}" excluída.`, "info");
+      if (filtroCategoria === categoria.id) setFiltroCategoria("");
+      await carregar();
+    } catch (err) {
+      setErroForm(mensagemErro(err, "Não foi possível excluir a categoria."));
+    }
+  }
+
   async function salvarCategoria(e: FormEvent) {
     e.preventDefault();
-    if (!novaCategoria?.trim()) return;
+    if (!nomeCategoria.trim()) return;
     setSalvando(true);
     setErroForm("");
     try {
-      const categoria = await adminService.criarCategoria(novaCategoria.trim());
+      const categoria = await adminService.criarCategoria(nomeCategoria.trim());
       mostrar(`Categoria "${categoria.nome}" criada.`);
-      setNovaCategoria(null);
+      setNomeCategoria("");
       await carregar();
     } catch (err) {
       setErroForm(mensagemErro(err, "Não foi possível criar a categoria."));
@@ -171,10 +200,11 @@ export function ProdutosAdmin() {
             className="btn btn-secondary"
             onClick={() => {
               setErroForm("");
-              setNovaCategoria("");
+              setNomeCategoria("");
+              setCategoriasAbertas(true);
             }}
           >
-            <Tag size={16} /> Nova categoria
+            <Tag size={16} /> Categorias
           </button>
           <button
             type="button"
@@ -234,13 +264,24 @@ export function ProdutosAdmin() {
                     </button>
                   </td>
                   <td className={styles.direita}>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      onClick={() => abrirEdicao(produto)}
-                    >
-                      <Pencil size={14} /> Editar
-                    </button>
+                    <span className={styles.acoesCelula}>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => abrirEdicao(produto)}
+                      >
+                        <Pencil size={14} /> Editar
+                      </button>
+                      <button
+                        type="button"
+                        className={`icon-btn ${styles.botaoExcluir}`}
+                        onClick={() => setParaExcluir(produto)}
+                        aria-label={`Excluir ${produto.nome}`}
+                        title="Excluir produto"
+                      >
+                        <Trash size={16} />
+                      </button>
+                    </span>
                   </td>
                 </tr>
               ))}
@@ -320,35 +361,90 @@ export function ProdutosAdmin() {
         </Modal>
       )}
 
-      {novaCategoria !== null && (
+      {paraExcluir && (
         <Modal
-          titulo="Nova categoria"
-          descricao="As categorias organizam o cardápio dos garçons."
-          onClose={() => setNovaCategoria(null)}
+          titulo={`Excluir "${paraExcluir.nome}"?`}
+          descricao="O produto sai do cardápio. Pedidos antigos que o contêm continuam no histórico."
+          onClose={() => setParaExcluir(null)}
           acoes={
             <>
-              <button type="button" className="btn btn-secondary" onClick={() => setNovaCategoria(null)}>
+              <button type="button" className="btn btn-secondary" onClick={() => setParaExcluir(null)}>
                 Cancelar
               </button>
-              <button type="submit" form="form-categoria" className="btn btn-primary" disabled={salvando}>
-                {salvando ? "Salvando..." : "Criar categoria"}
+              <button
+                type="button"
+                className="btn btn-danger"
+                disabled={salvando}
+                onClick={() => void excluirProduto()}
+              >
+                {salvando ? "Excluindo..." : "Excluir produto"}
               </button>
             </>
           }
+        />
+      )}
+
+      {categoriasAbertas && (
+        <Modal
+          titulo="Categorias"
+          descricao="As categorias organizam o cardápio dos garçons."
+          onClose={() => setCategoriasAbertas(false)}
+          acoes={
+            <button type="button" className="btn btn-secondary" onClick={() => setCategoriasAbertas(false)}>
+              Fechar
+            </button>
+          }
         >
-          <form onSubmit={salvarCategoria} className="field" id="form-categoria">
-            {erroForm && <div className="form-error">{erroForm}</div>}
-            <label htmlFor="nome-categoria">Nome da categoria</label>
+          {erroForm && <div className="form-error">{erroForm}</div>}
+
+          <form onSubmit={salvarCategoria} className={styles.categoriaForm}>
             <input
-              id="nome-categoria"
               className="input"
               required
               autoFocus
-              placeholder="Ex: Sobremesas"
-              value={novaCategoria}
-              onChange={(e) => setNovaCategoria(e.target.value)}
+              aria-label="Nome da nova categoria"
+              placeholder="Nova categoria (ex: Sobremesas)"
+              value={nomeCategoria}
+              onChange={(e) => setNomeCategoria(e.target.value)}
             />
+            <button type="submit" className="btn btn-primary" disabled={salvando}>
+              <Plus size={16} /> Adicionar
+            </button>
           </form>
+
+          {categorias.length === 0 ? (
+            <p className="muted">Nenhuma categoria cadastrada.</p>
+          ) : (
+            <ul className={styles.categoriaLista}>
+              {categorias.map((categoria) => {
+                const qtd = categoria._count?.produtos ?? 0;
+                return (
+                  <li key={categoria.id}>
+                    <div>
+                      <strong>{categoria.nome}</strong>
+                      <small>
+                        {qtd} {qtd === 1 ? "produto" : "produtos"}
+                      </small>
+                    </div>
+                    <button
+                      type="button"
+                      className={`icon-btn ${styles.botaoExcluir}`}
+                      disabled={qtd > 0}
+                      title={
+                        qtd > 0
+                          ? "Exclua ou mova os produtos desta categoria antes"
+                          : `Excluir ${categoria.nome}`
+                      }
+                      aria-label={`Excluir categoria ${categoria.nome}`}
+                      onClick={() => void excluirCategoria(categoria)}
+                    >
+                      <Trash size={16} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </Modal>
       )}
     </>

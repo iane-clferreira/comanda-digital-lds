@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { Armchair, Plus } from "lucide-react";
+import { Armchair, Plus, Trash } from "lucide-react";
+import { Modal } from "../../components/Modal/Modal";
 import { useToast } from "../../contexts/toast";
 import { useAoMontar } from "../../hooks/usePolling";
 import { adminService } from "../../Services/adminService";
@@ -15,6 +16,8 @@ export function MesasAdmin() {
   const [numero, setNumero] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
+  const [paraExcluir, setParaExcluir] = useState<Mesa | null>(null);
+  const [excluindo, setExcluindo] = useState(false);
 
   const proximoNumero = mesas.reduce((max, m) => Math.max(max, m.numero), 0) + 1;
 
@@ -49,6 +52,21 @@ export function MesasAdmin() {
       setErro(mensagemErro(err, "Não foi possível cadastrar a mesa."));
     } finally {
       setSalvando(false);
+    }
+  }
+
+  async function handleExcluir() {
+    if (!paraExcluir) return;
+    setExcluindo(true);
+    try {
+      await adminService.excluirMesa(paraExcluir.id);
+      mostrar(`${formatarMesa(paraExcluir.numero)} excluída.`, "info");
+      setParaExcluir(null);
+      await carregar();
+    } catch (err) {
+      mostrar(mensagemErro(err, "Não foi possível excluir a mesa."), "erro");
+    } finally {
+      setExcluindo(false);
     }
   }
 
@@ -99,7 +117,23 @@ export function MesasAdmin() {
           <div className={styles.mesasGrid}>
             {mesas.map((mesa) => (
               <div key={mesa.id} className={`card ${styles.mesaItem}`}>
-                <strong>{formatarMesa(mesa.numero)}</strong>
+                <div className={styles.mesaItemTopo}>
+                  <strong>{formatarMesa(mesa.numero)}</strong>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    disabled={mesa.status === "OCUPADA"}
+                    title={
+                      mesa.status === "OCUPADA"
+                        ? "Encerre a conta antes de excluir"
+                        : `Excluir ${formatarMesa(mesa.numero)}`
+                    }
+                    aria-label={`Excluir ${formatarMesa(mesa.numero)}`}
+                    onClick={() => setParaExcluir(mesa)}
+                  >
+                    <Trash size={16} />
+                  </button>
+                </div>
                 <span
                   className={`badge ${mesa.status === "OCUPADA" ? "badge-danger" : "badge-success"}`}
                 >
@@ -110,6 +144,29 @@ export function MesasAdmin() {
           </div>
         )}
       </section>
+
+      {paraExcluir && (
+        <Modal
+          titulo={`Excluir ${formatarMesa(paraExcluir.numero)}?`}
+          descricao="A mesa deixará de aparecer no salão. O histórico de comandas dela é mantido."
+          onClose={() => setParaExcluir(null)}
+          acoes={
+            <>
+              <button type="button" className="btn btn-secondary" onClick={() => setParaExcluir(null)}>
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger"
+                disabled={excluindo}
+                onClick={() => void handleExcluir()}
+              >
+                {excluindo ? "Excluindo..." : "Excluir mesa"}
+              </button>
+            </>
+          }
+        />
+      )}
     </div>
   );
 }

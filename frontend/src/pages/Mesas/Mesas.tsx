@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Armchair, BellRing, LayoutGrid, RefreshCw, Users, Wallet } from "lucide-react";
+import { Armchair, BellRing, Check, LayoutGrid, RefreshCw, Users, Wallet } from "lucide-react";
 import { MesaCard } from "../../components/MesaCard/MesaCard";
 import { Modal } from "../../components/Modal/Modal";
 import { PageHeader } from "../../components/PageHeader/PageHeader";
@@ -9,7 +9,15 @@ import { useToast } from "../../contexts/toast";
 import { useAgora, usePolling } from "../../hooks/usePolling";
 import { comandaService } from "../../Services/comandaService";
 import type { Mesa } from "../../types/mesa";
-import { formatarMesa, formatarMoeda, mensagemErro, totalPedidos } from "../../utils/format";
+import type { Pedido } from "../../types/comanda";
+import {
+  formatarHora,
+  formatarMesa,
+  formatarMoeda,
+  mensagemErro,
+  minutosDesde,
+  totalPedidos,
+} from "../../utils/format";
 import styles from "./Mesas.module.css";
 
 type Filtro = "TODAS" | "DISPONIVEIS" | "OCUPADAS" | "MINHAS";
@@ -25,6 +33,7 @@ export function Mesas() {
   const [filtro, setFiltro] = useState<Filtro>("TODAS");
   const [mesaParaAbrir, setMesaParaAbrir] = useState<Mesa | null>(null);
   const [abrindo, setAbrindo] = useState(false);
+  const [servindo, setServindo] = useState<string | null>(null);
 
   async function carregarMesas() {
     try {
@@ -40,10 +49,15 @@ export function Mesas() {
 
   const ocupadas = mesas.filter((m) => m.status === "OCUPADA");
   const minhas = ocupadas.filter((m) => m.comandas?.[0]?.abertaPor?.id === usuario?.id);
-  const pedidosProntos = ocupadas.reduce(
-    (acc, m) => acc + (m.comandas?.[0]?.pedidos?.filter((p) => p.status === "PRONTO").length ?? 0),
-    0,
-  );
+  // Pedidos que a cozinha marcou como prontos e ainda não foram servidos
+  const prontosParaServir: Array<{ mesa: Mesa; pedido: Pedido }> = ocupadas
+    .flatMap((mesa) =>
+      (mesa.comandas?.[0]?.pedidos ?? [])
+        .filter((p) => p.status === "PRONTO")
+        .map((pedido) => ({ mesa, pedido })),
+    )
+    .sort((a, b) => a.pedido.criadoEm.localeCompare(b.pedido.criadoEm));
+  const pedidosProntos = prontosParaServir.length;
   const emAberto = ocupadas.reduce((acc, m) => acc + totalPedidos(m.comandas?.[0]?.pedidos), 0);
 
   const mesasFiltradas = mesas.filter((mesa) => {
@@ -66,6 +80,19 @@ export function Mesas() {
       navigate(`/comandas/${comanda.id}`);
     } else {
       setMesaParaAbrir(mesa);
+    }
+  }
+
+  async function marcarServido({ mesa, pedido }: { mesa: Mesa; pedido: Pedido }) {
+    setServindo(pedido.id);
+    try {
+      await comandaService.atualizarStatusPedido(pedido.id, "ENTREGUE");
+      mostrar(`Pedido da ${formatarMesa(mesa.numero)} marcado como servido.`);
+      await carregarMesas();
+    } catch (err) {
+      mostrar(mensagemErro(err, "Não foi possível atualizar o pedido."), "erro");
+    } finally {
+      setServindo(null);
     }
   }
 
@@ -118,6 +145,52 @@ export function Mesas() {
           </div>
         ))}
       </section>
+
+      {prontosParaServir.length > 0 && (
+        <section className={`card ${styles.prontos}`} aria-label="Pedidos prontos para servir">
+          <header className={styles.prontosHeader}>
+            <span className={styles.prontosIcone}>
+              <BellRing size={18} />
+            </span>
+            <div>
+              <h2>Prontos para servir</h2>
+              <span>A cozinha finalizou estes pedidos. Leve à mesa e marque como servido.</span>
+            </div>
+          </header>
+          <ul className={styles.prontosLista}>
+            {prontosParaServir.map(({ mesa, pedido }) => (
+              <li key={pedido.id}>
+                <button
+                  type="button"
+                  className={styles.prontoMesa}
+                  onClick={() => navigate(`/comandas/${mesa.comandas?.[0]?.id}`)}
+                  title="Abrir comanda"
+                >
+                  {formatarMesa(mesa.numero)}
+                </button>
+                <div className={styles.prontoInfo}>
+                  <span>
+                    {pedido.itens
+                      .map((i) => `${i.quantidade}x ${i.produto?.nome ?? "Item"}`)
+                      .join(", ")}
+                  </span>
+                  <small className="muted">
+                    Pedido às {formatarHora(pedido.criadoEm)} · há {minutosDesde(pedido.criadoEm, agora)} min
+                  </small>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-success btn-sm"
+                  disabled={servindo === pedido.id}
+                  onClick={() => void marcarServido({ mesa, pedido })}
+                >
+                  <Check size={14} /> Servido
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <nav className={`pill-group ${styles.filtros}`} aria-label="Filtrar mesas">
         {filtros.map((f) => (
