@@ -4,6 +4,7 @@ import type { Mesa } from "../types/mesa";
 import type { Categoria, Produto } from "../types/cardapio";
 import type {
   Comanda,
+  EstatisticasCozinha,
   ItemPedidoInput,
   Pedido,
   PedidoCozinha,
@@ -73,6 +74,11 @@ export const comandaService = {
   // Cozinha
   async listarPedidosCozinha(): Promise<PedidoCozinha[]> {
     const { data } = await api.get("/cozinha/pedidos");
+    return data;
+  },
+
+  async estatisticasCozinha(): Promise<EstatisticasCozinha> {
+    const { data } = await api.get("/cozinha/estatisticas");
     return data;
   },
 

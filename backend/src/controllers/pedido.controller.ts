@@ -31,6 +31,11 @@ export class PedidoController {
     return reply.send(pedidos);
   }
 
+  async estatisticasCozinha(request: FastifyRequest, reply: FastifyReply) {
+    const estatisticas = await pedidoService.estatisticasCozinha();
+    return reply.send(estatisticas);
+  }
+
   async atualizarStatus(request: FastifyRequest, reply: FastifyReply) {
     const { id } = pedidoParamSchema.parse(request.params);
     const { status } = atualizarStatusPedidoSchema.parse(request.body);

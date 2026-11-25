@@ -23,6 +23,9 @@ export interface Pedido {
   status: StatusPedido;
   observacao?: string | null;
   criadoEm: string;
+  iniciadoEm?: string | null;
+  prontoEm?: string | null;
+  entregueEm?: string | null;
   itens: ItemPedido[];
 }
 
@@ -39,6 +42,16 @@ export interface Comanda {
 
 export interface PedidoCozinha extends Pedido {
   comanda: Comanda & { mesa: { id: string; numero: number } };
+}
+
+export interface EstatisticasCozinha {
+  pedidosHoje: number;
+  concluidosHoje: number;
+  canceladosHoje: number;
+  // Minutos; null quando ainda não há pedidos concluídos no dia
+  tempoMedioPreparo: number | null;
+  tempoMedioFila: number | null;
+  maisPedidos: Array<{ produtoId: string; nome: string; quantidade: number }>;
 }
 
 export interface ItemPedidoInput {

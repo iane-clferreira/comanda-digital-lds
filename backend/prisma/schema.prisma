@@ -121,11 +121,17 @@ model Pedido {
 
   itens ItemPedido[]
 
+  // Marcos de cada etapa, usados nas estatísticas da cozinha
+  iniciadoEm DateTime?
+  prontoEm   DateTime?
+  entregueEm DateTime?
+
   criadoEm     DateTime @default(now())
   atualizadoEm DateTime @updatedAt
 
   @@index([comandaId])
   @@index([status])
+  @@index([prontoEm])
 }
 
 model ItemPedido {

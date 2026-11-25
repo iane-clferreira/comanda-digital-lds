@@ -176,6 +176,7 @@ Todas as rotas, exceto as de `/auth`, exigem o cabeçalho `Authorization: Bearer
 | POST | `/comandas/:comandaId/pedidos` | autenticado | Lança um pedido |
 | PATCH | `/pedidos/:id/status` | autenticado | Atualiza o status do pedido |
 | GET | `/cozinha/pedidos` | COZINHA, ADMIN | Pedidos na fila, em preparo e prontos |
+| GET | `/cozinha/estatisticas` | COZINHA, ADMIN | Indicadores do dia: tempo médio de preparo e de fila, pedidos concluídos e mais pedidos |
 | GET | `/produtos` | autenticado | Produtos disponíveis (`?todos=true` inclui os indisponíveis) |
 | POST | `/produtos` | ADMIN | Cadastra produto |
 | PUT | `/produtos/:id` | ADMIN | Edita produto ou disponibilidade |
