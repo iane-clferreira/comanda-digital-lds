@@ -121,6 +121,16 @@ O seed cria os usuários abaixo, todos com a senha **`123456`**:
 
 > ⚠️ `npx prisma db seed` **apaga todos os dados** antes de recriá-los. Use-o também para zerar o banco durante os testes.
 
+## Executando no GitHub Codespaces
+
+Os passos são os mesmos de [Como executar](#como-executar), com estes cuidados:
+
+1. **Banco e dados:** dentro do Codespace, em `backend`, rode `docker compose up -d`, `npx prisma migrate dev` e `npx prisma db seed`. O banco do Codespace começa vazio; sem a migração e o seed, o login responde com erro de servidor.
+2. **Arquivo `.env`:** ele não vai para o repositório. Crie com `cp .env.example .env`.
+3. **Acesse pela porta 5173:** abra a aba **Ports** e o endereço encaminhado da porta 5173. Não é preciso expor a porta 3333, porque o Vite repassa as chamadas `/api` para a API dentro do próprio Codespace.
+
+Se o login ainda falhar, veja o terminal do backend: o erro real aparece lá (por exemplo, `Can't reach database server`).
+
 ## Variáveis de ambiente (`backend/.env`)
 
 | Variável | Descrição | Padrão no `.env.example` |
@@ -130,7 +140,7 @@ O seed cria os usuários abaixo, todos com a senha **`123456`**:
 | `POSTGRES_PASSWORD` | Senha do banco usada pelo Docker Compose | — |
 | `JWT_SECRET` | Chave de assinatura dos tokens | — |
 
-Se mudar a porta da API, ajuste também o `baseURL` em `frontend/src/Services/api.ts`.
+O front chama a API pelo caminho `/api`, e o Vite repassa essas chamadas para `http://localhost:3333` (veja `frontend/vite.config.ts`). Se a API rodar em outra porta ou máquina, defina `API_PROXY_TARGET` ao iniciar o front, ou `VITE_API_URL` (em `frontend/.env`) para chamar a API direto.
 
 ## Scripts úteis
 
@@ -201,4 +211,5 @@ Status de pedido: `PENDENTE` → `EM_PREPARACAO` → `PRONTO` → `ENTREGUE` (ou
 | `npm.ps1 não pode ser carregado... execução de scripts foi desabilitada` | Política do PowerShell. Rode `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, ou use `npm.cmd run dev`. |
 | `FATAL: A variável de ambiente JWT_SECRET não foi definida` | O arquivo `backend/.env` não existe. Copie o `.env.example`. |
 | `Não foi possível conectar ao servidor` na tela de login | A API não está rodando. Execute `npm run dev` em `backend`. |
+| `Erro interno no servidor` no login | Quase sempre a API não alcança o banco: o Docker está parado, ou faltou rodar `prisma migrate dev` / `db seed`. Veja o erro no terminal do backend. |
 | `Can't reach database server at localhost:5433` | O container do Postgres está parado. Abra o Docker Desktop e rode `docker compose up -d`. |

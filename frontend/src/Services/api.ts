@@ -4,8 +4,10 @@ export const TOKEN_KEY = '@comanda:token';
 export const USUARIO_KEY = '@comanda:usuario';
 export const SESSAO_EXPIRADA_EVENT = 'comanda:sessao-expirada';
 
+// Por padrão usa o proxy do Vite (/api → backend). VITE_API_URL permite
+// apontar direto para outra API, por exemplo em um deploy.
 export const api = axios.create({
-  baseURL: 'http://localhost:3333',
+  baseURL: import.meta.env.VITE_API_URL ?? '/api',
 });
 
 // Anexa o token JWT armazenado em todas as requisições
