@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Minus, Plus, Search, Send, ShoppingCart, Trash, Utensils } from "lucide-react";
+import { ArrowLeft, Minus, Plus, Search, Send, ShoppingCart, Trash } from "lucide-react";
 import { PageHeader } from "../../components/PageHeader/PageHeader";
+import { ProdutoImagem } from "../../components/ProdutoImagem/ProdutoImagem";
 import { useToast } from "../../contexts/toast";
 import { comandaService } from "../../Services/comandaService";
 import type { ItemCarrinho, Produto } from "../../types/cardapio";
@@ -192,7 +193,7 @@ export function Cardapio() {
                     className={`card ${styles.produto} ${qtd > 0 ? styles.produtoSelecionado : ""}`}
                   >
                     <div className={styles.thumb}>
-                      <Utensils size={22} />
+                      <ProdutoImagem imagem={produto.imagem} nome={produto.nome} tamanhoIcone={28} />
                       <span>{produto.categoria?.nome}</span>
                     </div>
                     <div className={styles.produtoInfo}>
@@ -244,6 +245,12 @@ export function Cardapio() {
                 {itens.map((item) => (
                   <li key={item.produto.id}>
                     <div className={styles.carrinhoLinha}>
+                      <ProdutoImagem
+                        imagem={item.produto.imagem}
+                        nome={item.produto.nome}
+                        className={styles.carrinhoMiniatura}
+                        tamanhoIcone={14}
+                      />
                       <span className={styles.carrinhoNome}>{item.produto.nome}</span>
                       <span className="tabular">
                         {formatarMoeda(item.quantidade * Number(item.produto.preco))}

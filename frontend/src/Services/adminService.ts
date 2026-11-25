@@ -6,6 +6,7 @@ import type { FuncaoUsuario, Usuario } from "../types/usuario";
 export interface ProdutoInput {
   nome: string;
   descricao?: string | null;
+  imagem?: string | null;
   preco: number;
   categoriaId: string;
 }

@@ -75,6 +75,8 @@ model Produto {
   descricao  String?
   preco      Decimal @db.Decimal(10, 2)
   disponivel Boolean @default(true)
+  // Imagem do produto como data URL (já redimensionada no navegador) ou URL externa
+  imagem     String? @db.Text
   // Produtos já pedidos não são apagados, apenas desativados
   ativo      Boolean @default(true)
 

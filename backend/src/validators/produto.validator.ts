@@ -11,9 +11,19 @@ export const produtoParamSchema = z.object({
   id: z.string().uuid("Identificador de produto inválido."),
 });
 
+// Aceita data URL de imagem (upload) ou endereço http(s)
+const imagemSchema = z
+  .string()
+  .max(1_500_000, "A imagem é grande demais. Use uma imagem menor.")
+  .refine(
+    (valor) => valor.startsWith("data:image/") || /^https?:\/\//.test(valor),
+    "Formato de imagem inválido.",
+  );
+
 export const criarProdutoSchema = z.object({
   nome: z.string().min(1, "O nome do produto é obrigatório."),
   descricao: z.string().optional(),
+  imagem: imagemSchema.nullable().optional(),
   preco: z.number().positive("O preço deve ser superior a zero."),
   categoriaId: z.string().uuid("Identificador de categoria inválido."),
 });

@@ -26,6 +26,7 @@ export class ProdutoService {
       data: {
         nome: dados.nome,
         descricao: dados.descricao,
+        imagem: dados.imagem,
         preco: dados.preco,
         categoriaId: dados.categoriaId,
       },

@@ -72,12 +72,9 @@
 
 .thumb {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 96px;
-  background: linear-gradient(135deg, var(--primary-soft) 0%, #e0e7ff 100%);
-  color: var(--primary);
+  aspect-ratio: 16 / 10;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .thumb span {
@@ -237,7 +234,16 @@
 }
 
 .carrinhoNome {
+  flex: 1;
+  min-width: 0;
   font-weight: 600;
+}
+
+.carrinhoMiniatura {
+  flex-shrink: 0;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 8px;
 }
 
 .obsInput {

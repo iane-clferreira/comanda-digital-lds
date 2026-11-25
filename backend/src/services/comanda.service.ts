@@ -36,7 +36,7 @@ export class ComandaService {
           orderBy: { criadoEm: "asc" },
           include: {
             itens: {
-              include: { produto: true },
+              include: { produto: { omit: { imagem: true } } },
             },
           },
         },

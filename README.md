@@ -153,6 +153,7 @@ O front chama a API pelo caminho `/api`, e o Vite repassa essas chamadas para `h
 | `npm run prisma:migrate` | Cria/aplica migrações após alterar o `schema.prisma` |
 | `npm run prisma:studio` | Abre uma interface visual do banco |
 | `npx prisma db seed` | Recria os dados de exemplo |
+| `npm run imagens:aplicar` | Coloca as fotos de `prisma/imagens-produtos` nos produtos já cadastrados com o mesmo nome (`-- --forcar` substitui fotos existentes) |
 
 **Frontend** (`cd frontend`)
 

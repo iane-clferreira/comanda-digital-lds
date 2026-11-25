@@ -34,7 +34,7 @@ export class PedidoService {
         },
       },
       include: {
-        itens: { include: { produto: true } },
+        itens: { include: { produto: { omit: { imagem: true } } } },
       },
     });
   }
@@ -45,7 +45,7 @@ export class PedidoService {
         status: { in: ["PENDENTE", "EM_PREPARACAO", "PRONTO"] },
       },
       include: {
-        itens: { include: { produto: true } },
+        itens: { include: { produto: { omit: { imagem: true } } } },
         comanda: {
           include: {
             mesa: true,

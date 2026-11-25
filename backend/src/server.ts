@@ -13,6 +13,7 @@ import { usuarioRoutes } from "./routes/usuario.routes.js";
 
 const app = Fastify({
   logger: true,
+  bodyLimit: 2 * 1024 * 1024,
 });
 
 // Tratamento global de erros de validação

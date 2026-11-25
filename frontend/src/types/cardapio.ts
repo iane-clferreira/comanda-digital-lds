@@ -8,6 +8,8 @@ export interface Produto {
   id: string;
   nome: string;
   descricao?: string | null;
+  // Data URL ou endereço http(s); ausente quando o produto não tem imagem
+  imagem?: string | null;
   // O Prisma serializa Decimal como string
   preco: number | string;
   disponivel: boolean;

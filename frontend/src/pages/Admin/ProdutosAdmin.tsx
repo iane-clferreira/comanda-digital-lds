@@ -1,12 +1,14 @@
-import { useState, type FormEvent } from "react";
-import { BookOpen, Pencil, Plus, Tag, Trash } from "lucide-react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { BookOpen, ImagePlus, Pencil, Plus, Tag, Trash } from "lucide-react";
 import { Modal } from "../../components/Modal/Modal";
+import { ProdutoImagem } from "../../components/ProdutoImagem/ProdutoImagem";
 import { useToast } from "../../contexts/toast";
 import { useAoMontar } from "../../hooks/usePolling";
 import { adminService } from "../../Services/adminService";
 import { comandaService } from "../../Services/comandaService";
 import type { Categoria, Produto } from "../../types/cardapio";
 import { formatarMoeda, mensagemErro } from "../../utils/format";
+import { redimensionarImagem } from "../../utils/imagem";
 import styles from "./Admin.module.css";
 
 interface FormProduto {
@@ -14,9 +16,16 @@ interface FormProduto {
   descricao: string;
   preco: string;
   categoriaId: string;
+  imagem: string | null;
 }
 
-const FORM_VAZIO: FormProduto = { nome: "", descricao: "", preco: "", categoriaId: "" };
+const FORM_VAZIO: FormProduto = {
+  nome: "",
+  descricao: "",
+  preco: "",
+  categoriaId: "",
+  imagem: null,
+};
 
 export function ProdutosAdmin() {
   const { mostrar } = useToast();
@@ -29,6 +38,8 @@ export function ProdutosAdmin() {
   // null = modal fechado; "novo" = criação; Produto = edição
   const [editando, setEditando] = useState<Produto | "novo" | null>(null);
   const [form, setForm] = useState<FormProduto>(FORM_VAZIO);
+  const [processandoImagem, setProcessandoImagem] = useState(false);
+  const inputImagemRef = useRef<HTMLInputElement>(null);
   const [categoriasAbertas, setCategoriasAbertas] = useState(false);
   const [nomeCategoria, setNomeCategoria] = useState("");
   const [paraExcluir, setParaExcluir] = useState<Produto | null>(null);
@@ -71,9 +82,28 @@ export function ProdutosAdmin() {
       descricao: produto.descricao ?? "",
       preco: String(Number(produto.preco)).replace(".", ","),
       categoriaId: produto.categoriaId,
+      imagem: produto.imagem ?? null,
     });
     setErroForm("");
     setEditando(produto);
+  }
+
+  async function escolherImagem(e: ChangeEvent<HTMLInputElement>) {
+    const arquivo = e.target.files?.[0];
+    // Permite escolher o mesmo arquivo de novo depois de remover
+    e.target.value = "";
+    if (!arquivo) return;
+
+    setProcessandoImagem(true);
+    setErroForm("");
+    try {
+      const imagem = await redimensionarImagem(arquivo);
+      setForm((atual) => ({ ...atual, imagem }));
+    } catch (err) {
+      setErroForm(err instanceof Error ? err.message : "Não foi possível usar esta imagem.");
+    } finally {
+      setProcessandoImagem(false);
+    }
   }
 
   async function salvarProduto(e: FormEvent) {
@@ -89,6 +119,7 @@ export function ProdutosAdmin() {
     const dados = {
       nome: form.nome.trim(),
       descricao: form.descricao.trim() || null,
+      imagem: form.imagem,
       preco,
       categoriaId: form.categoriaId,
     };
@@ -242,9 +273,17 @@ export function ProdutosAdmin() {
               {filtrados.map((produto) => (
                 <tr key={produto.id}>
                   <td className={produto.disponivel ? "" : styles.indisponivel}>
-                    <div className={styles.nomeCelula}>
-                      <strong>{produto.nome}</strong>
-                      {produto.descricao && <span>{produto.descricao}</span>}
+                    <div className={styles.produtoCelula}>
+                      <ProdutoImagem
+                        imagem={produto.imagem}
+                        nome={produto.nome}
+                        className={styles.miniatura}
+                        tamanhoIcone={18}
+                      />
+                      <div className={styles.nomeCelula}>
+                        <strong>{produto.nome}</strong>
+                        {produto.descricao && <span>{produto.descricao}</span>}
+                      </div>
                     </div>
                   </td>
                   <td>
@@ -300,7 +339,12 @@ export function ProdutosAdmin() {
               <button type="button" className="btn btn-secondary" onClick={() => setEditando(null)}>
                 Cancelar
               </button>
-              <button type="submit" form="form-produto" className="btn btn-primary" disabled={salvando}>
+              <button
+                type="submit"
+                form="form-produto"
+                className="btn btn-primary"
+                disabled={salvando || processandoImagem}
+              >
                 {salvando ? "Salvando..." : "Salvar produto"}
               </button>
             </>
@@ -308,6 +352,49 @@ export function ProdutosAdmin() {
         >
           <form onSubmit={salvarProduto} className={styles.formGrid} id="form-produto">
             {erroForm && <div className={`form-error ${styles.inteiro}`}>{erroForm}</div>}
+            <div className={`field ${styles.inteiro}`}>
+              <label>Imagem</label>
+              <div className={styles.imagemCampo}>
+                <ProdutoImagem
+                  imagem={form.imagem}
+                  nome={form.nome || "Pré-visualização"}
+                  className={styles.imagemPreview}
+                  tamanhoIcone={28}
+                />
+                <div className={styles.imagemAcoes}>
+                  <input
+                    ref={inputImagemRef}
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(e) => void escolherImagem(e)}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    disabled={processandoImagem}
+                    onClick={() => inputImagemRef.current?.click()}
+                  >
+                    <ImagePlus size={14} />
+                    {processandoImagem
+                      ? "Processando..."
+                      : form.imagem
+                        ? "Trocar imagem"
+                        : "Escolher imagem"}
+                  </button>
+                  {form.imagem && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => setForm({ ...form, imagem: null })}
+                    >
+                      <Trash size={14} /> Remover
+                    </button>
+                  )}
+                  <small className="muted">JPG, PNG ou WebP. A imagem é reduzida automaticamente.</small>
+                </div>
+              </div>
+            </div>
             <div className={`field ${styles.inteiro}`}>
               <label htmlFor="nome">Nome</label>
               <input

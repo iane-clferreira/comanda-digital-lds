@@ -1,5 +1,6 @@
 import { PrismaClient, FuncaoUsuario } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { imagemDoProduto } from "./imagens-produtos/imagens.js";
 
 const prisma = new PrismaClient();
 
@@ -35,7 +36,7 @@ async function main() {
       { nome: "Smash Burger Duplo", descricao: "Dois smash de 90g e molho especial", preco: 34.00, categoriaId: lanches.id },
       { nome: "Refrigerante Lata", descricao: "Coca-cola ou Guaraná 350ml", preco: 7.00, categoriaId: bebidas.id },
       { nome: "Suco de Laranja 500ml", descricao: "Natural da fruta", preco: 10.00, categoriaId: bebidas.id },
-    ],
+    ].map((produto) => ({ ...produto, imagem: imagemDoProduto(produto.nome) })),
   });
 
   console.log("Banco semeado com sucesso!");
